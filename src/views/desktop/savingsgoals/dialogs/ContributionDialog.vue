@@ -73,8 +73,6 @@ import type { Account } from '@/models/account.ts';
 import { getBrowserTimezoneOffsetMinutes } from '@/lib/datetime.ts';
 import services from '@/lib/services.ts';
 
-type OneColumnDialogLayoutType = InstanceType<typeof OneColumnDialogLayout>;
-
 const { tt } = useI18n();
 
 const desktopPageStore = useDesktopPageStore();

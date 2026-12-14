@@ -161,7 +161,6 @@ const accountsStore = useAccountsStore();
 const savingsGoalsStore = useSavingsGoalsStore();
 
 const editGoalId = ref<string>('');
-const loading = ref<boolean>(false);
 const saving = ref<boolean>(false);
 const loadingError = ref<unknown | null>(null);
 

@@ -16,6 +16,10 @@ import AccountEditPage from '@/views/mobile/accounts/EditPage.vue';
 import AccountReconciliationStatementPage from '@/views/mobile/accounts/ReconciliationStatementPage.vue';
 import AccountMoveAllTransactionsPage from '@/views/mobile/accounts/MoveAllTransactionsPage.vue';
 
+import SavingsGoalListPage from '@/views/mobile/savingsgoals/ListPage.vue';
+import SavingsGoalEditPage from '@/views/mobile/savingsgoals/EditPage.vue';
+import SavingsGoalDetailPage from '@/views/mobile/savingsgoals/DetailPage.vue';
+
 import StatisticsTransactionPage from '@/views/mobile/statistics/TransactionPage.vue';
 import StatisticsSettingsPage from '@/views/mobile/statistics/SettingsPage.vue';
 
@@ -197,6 +201,26 @@ const routes: Router.RouteParameters[] = [
     {
         path: '/account/edit',
         async: asyncResolve(AccountEditPage),
+        beforeEnter: [checkLogin]
+    },
+    {
+        path: '/savings_goals/list',
+        async: asyncResolve(SavingsGoalListPage),
+        beforeEnter: [checkLogin]
+    },
+    {
+        path: '/savings_goals/add',
+        async: asyncResolve(SavingsGoalEditPage),
+        beforeEnter: [checkLogin]
+    },
+    {
+        path: '/savings_goals/edit',
+        async: asyncResolve(SavingsGoalEditPage),
+        beforeEnter: [checkLogin]
+    },
+    {
+        path: '/savings_goals/detail',
+        async: asyncResolve(SavingsGoalDetailPage),
         beforeEnter: [checkLogin]
     },
     {

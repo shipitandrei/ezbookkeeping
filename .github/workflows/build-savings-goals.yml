@@ -1,0 +1,91 @@
+name: Build Savings Goals Branch
+
+on:
+  push:
+    branches:
+      - 'feature/savings-goals'
+  pull_request:
+    branches:
+      - 'feature/savings-goals'
+  workflow_dispatch:
+
+env:
+  GHCR_IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    name: Run Tests
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 26
+
+      - name: Run backend tests
+        shell: bash
+        run: |
+          go vet ./...
+          go test ./...
+
+      - name: Run frontend type check and tests
+        shell: bash
+        run: |
+          npm ci
+          npx vue-tsc --noEmit
+          npm run test
+
+  build-and-push-arm64-docker:
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      packages: write
+    needs: test
+    name: Build Linux ARM64 Docker Image and Push to GHCR
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Docker Setup Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Docker Login
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Docker image (linux/arm64)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/arm64
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: |
+            ${{ env.GHCR_IMAGE }}:savings-goals-latest
+            ${{ env.GHCR_IMAGE }}:savings-goals-${{ github.run_number }}
+          build-args: |
+            RELEASE_BUILD=false
+            BUILD_PIPELINE=1
+            BUILD_UNIXTIME=${{ github.run_id }}
+            BUILD_DATE=${{ github.event.head_commit.timestamp }}
+            SKIP_TESTS=true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Check image manifest
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          docker buildx imagetools inspect ${{ env.GHCR_IMAGE }}:savings-goals-${{ github.run_number }}

@@ -134,6 +134,15 @@ import type {
     TransactionTagInfoResponse
 } from '@/models/transaction_tag.ts';
 import type {
+    SavingsGoalCreateRequest,
+    SavingsGoalModifyRequest,
+    SavingsGoalArchiveRequest,
+    SavingsGoalMoveRequest,
+    SavingsGoalDeleteRequest,
+    SavingsGoalTransactionUnlinkRequest,
+    SavingsGoalInfoResponse
+} from '@/models/savings_goal.ts';
+import type {
     TransactionTemplateCreateRequest,
     TransactionTemplateModifyRequest,
     TransactionTemplateHideRequest,
@@ -884,6 +893,33 @@ export default {
     },
     deleteTransactionTag: (req: TransactionTagDeleteRequest): ApiResponsePromise<boolean> => {
         return axios.post<ApiResponse<boolean>>('v1/transaction/tags/delete.json', req);
+    },
+    getAllSavingsGoals: (): ApiResponsePromise<SavingsGoalInfoResponse[]> => {
+        return axios.get<ApiResponse<SavingsGoalInfoResponse[]>>('v1/savings_goals/list.json');
+    },
+    getSavingsGoal: ({ id }: { id: string }): ApiResponsePromise<SavingsGoalInfoResponse> => {
+        return axios.get<ApiResponse<SavingsGoalInfoResponse>>('v1/savings_goals/get.json?id=' + id);
+    },
+    getSavingsGoalTransactions: ({ savingsGoalId, page, count }: { savingsGoalId: string, page: number, count: number }): ApiResponsePromise<TransactionInfoPageWrapperResponse> => {
+        return axios.get<ApiResponse<TransactionInfoPageWrapperResponse>>('v1/savings_goals/transactions/list.json?savings_goal_id=' + savingsGoalId + '&page=' + page + '&count=' + count);
+    },
+    addSavingsGoal: (req: SavingsGoalCreateRequest): ApiResponsePromise<SavingsGoalInfoResponse> => {
+        return axios.post<ApiResponse<SavingsGoalInfoResponse>>('v1/savings_goals/add.json', req);
+    },
+    modifySavingsGoal: (req: SavingsGoalModifyRequest): ApiResponsePromise<SavingsGoalInfoResponse> => {
+        return axios.post<ApiResponse<SavingsGoalInfoResponse>>('v1/savings_goals/modify.json', req);
+    },
+    archiveSavingsGoal: (req: SavingsGoalArchiveRequest): ApiResponsePromise<boolean> => {
+        return axios.post<ApiResponse<boolean>>('v1/savings_goals/archive.json', req);
+    },
+    moveSavingsGoal: (req: SavingsGoalMoveRequest): ApiResponsePromise<boolean> => {
+        return axios.post<ApiResponse<boolean>>('v1/savings_goals/move.json', req);
+    },
+    deleteSavingsGoal: (req: SavingsGoalDeleteRequest): ApiResponsePromise<boolean> => {
+        return axios.post<ApiResponse<boolean>>('v1/savings_goals/delete.json', req);
+    },
+    unlinkSavingsGoalTransaction: (req: SavingsGoalTransactionUnlinkRequest): ApiResponsePromise<boolean> => {
+        return axios.post<ApiResponse<boolean>>('v1/savings_goals/transaction/unlink.json', req);
     },
     getAllTransactionTemplates: ({ templateType, scheduledStatus }: { templateType: number, scheduledStatus?: ScheduledTransactionStatus }): ApiResponsePromise<TransactionTemplateInfoResponse[]> => {
         return axios.get<ApiResponse<TransactionTemplateInfoResponse[]>>('v1/transaction/templates/list.json?template_type=' + templateType + (scheduledStatus ? '&scheduled_status=' + scheduledStatus : ''));

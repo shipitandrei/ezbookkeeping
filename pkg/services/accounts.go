@@ -761,6 +761,18 @@ func (s *AccountService) DeleteAccount(c core.Context, uid int64, accountId int6
 			return errs.ErrAccountNotFound
 		}
 
+		// Unlink savings goals which are linked to the deleted accounts
+		updateSavingsGoal := &models.SavingsGoal{
+			AccountId:       0,
+			UpdatedUnixTime: now,
+		}
+
+		_, err = sess.Cols("account_id", "updated_unix_time").Where("uid=? AND deleted=?", uid, false).In("account_id", accountAndSubAccountIds).Update(updateSavingsGoal)
+
+		if err != nil {
+			return err
+		}
+
 		if len(relatedTransactionsByAccount) > 0 {
 			updateTransaction := &models.Transaction{
 				Deleted:         true,

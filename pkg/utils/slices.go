@@ -78,3 +78,14 @@ func ToSet(items []int64) map[int64]bool {
 
 	return itemExistMap
 }
+
+// Int64SliceContains returns whether the specified array contains the given item
+func Int64SliceContains(items []int64, item int64) bool {
+	for i := 0; i < len(items); i++ {
+		if items[i] == item {
+			return true
+		}
+	}
+
+	return false
+}

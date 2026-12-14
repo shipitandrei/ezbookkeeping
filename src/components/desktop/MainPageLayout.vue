@@ -88,6 +88,17 @@
                                     </v-btn>
                                 </router-link>
 
+                                <router-link to="/savings_goals/list"
+                                             :aria-current="isTopNavigationActive('/savings_goals/list') || isTopNavigationActive('/savings_goals/detail') ? 'page' : undefined">
+                                    <v-btn class="top-navigation-button ms-1" density="comfortable" variant="text"
+                                           :aria-label="tt('Savings Goals')" :icon="true"
+                                           :active="isTopNavigationActive('/savings_goals/list') || isTopNavigationActive('/savings_goals/detail')"
+                                           :color="isTopNavigationActive('/savings_goals/list') || isTopNavigationActive('/savings_goals/detail') ? 'primary' : 'default'">
+                                        <v-icon :icon="isTopNavigationActive('/savings_goals/list') || isTopNavigationActive('/savings_goals/detail') ? mdiFlag : mdiFlagOutline" size="24" />
+                                        <v-tooltip activator="parent">{{ tt('Savings Goals') }}</v-tooltip>
+                                    </v-btn>
+                                </router-link>
+
                                 <router-link class="d-inline-flex align-center" to="/transaction/list?pageType=0&dateType=7"
                                              v-if="showAddTransactionButtonInDesktopNavbar">
                                     <v-btn class="add-transaction-button ms-2" color="primary" density="comfortable" variant="flat"
@@ -205,6 +216,8 @@ import {
     mdiListBoxOutline,
     mdiCreditCard,
     mdiCreditCardOutline,
+    mdiFlag,
+    mdiFlagOutline,
     mdiChartPie,
     mdiChartPieOutline,
     mdiCompass,

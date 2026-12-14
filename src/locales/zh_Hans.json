@@ -1633,6 +1633,46 @@
         },
         "scheduledTransactionListPage": {
             "disabled": "已禁用"
+        },
+        "savingsGoalListPage": {
+            "noAvailableSavingsGoal": "暂无储蓄目标",
+            "showArchivedGoals": "显示已归档目标",
+            "hideArchivedGoals": "隐藏已归档目标",
+            "deleteGoalConfirmTip": "确定要删除这个储蓄目标吗？关联的交易记录将被保留。",
+            "of": "/",
+            "goalTitle": "储蓄目标",
+            "progress": "进度",
+            "savedAmount": "已存金额",
+            "targetAmount": "目标金额"
+        },
+        "savingsGoalEditPage": {
+            "targetAmount": "目标金额",
+            "initialSavedAmount": "初始已存金额",
+            "linkedAccount": "关联账户",
+            "selectLinkedAccount": "请选择账户",
+            "targetDate": "目标日期",
+            "noTargetDate": "无目标日期",
+            "inputSavingsGoalName": "储蓄目标名称不能为空",
+            "inputDescription": "请输入储蓄目标描述（可选）",
+            "inputTargetAmount": "请输入金额"
+        },
+        "savingsGoalDetailPage": {
+            "ofTarget": "目标 {target}",
+            "remainingAmount": "剩余金额",
+            "addContribution": "存入",
+            "addWithdrawal": "取出",
+            "contributions": "存取记录",
+            "noContributions": "暂无存取记录",
+            "unlink": "取消关联",
+            "loadMore": "加载更多",
+            "selectAccount": "请选择账户",
+            "fromAccount": "从 {account}",
+            "toAccount": "到 {account}",
+            "cannotModifyArchivedGoal": "该储蓄目标已归档",
+            "noTransferCategory": "暂无可用的转账类别",
+            "unableToAddContribution": "无法添加交易",
+            "unableToUnlinkTransaction": "无法取消关联该交易",
+            "transactionType": "类型"
         }
     },
     "OK": "确定",
@@ -3110,5 +3150,16 @@
     "Parameter Invalid": "参数错误",
     "Numeric Overflow": "数值溢出",
     "Invalid date range": "无效的日期范围",
-    "Click to close": "点击关闭"
+    "Click to close": "点击关闭",
+    "Savings Goals": "储蓄目标",
+    "Savings Goal": "储蓄目标",
+    "Savings Goal Name": "储蓄目标名称",
+    "Your savings goal name": "请输入储蓄目标名称",
+    "Your savings goal description (optional)": "请输入储蓄目标描述（可选）",
+    "Archive": "归档",
+    "Archived": "已归档",
+    "Unarchive": "取消归档",
+    "From Account": "转出账户",
+    "To Account": "转入账户",
+    "Comment": "备注"
 }

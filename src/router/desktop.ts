@@ -20,6 +20,9 @@ import InsightsExplorerPage from '@/views/desktop/insights/ExplorerPage.vue';
 
 import AccountListPage from '@/views/desktop/accounts/ListPage.vue';
 
+import SavingsGoalListPage from '@/views/desktop/savingsgoals/ListPage.vue';
+import SavingsGoalDetailPage from '@/views/desktop/savingsgoals/DetailPage.vue';
+
 import TransactionCategoryListPage from '@/views/desktop/categories/ListPage.vue';
 
 import TransactionTagListPage from '@/views/desktop/tags/ListPage.vue';
@@ -163,6 +166,16 @@ const router = createRouter({
         {
             path: '/account/list',
             component: AccountListPage,
+            beforeEnter: checkLogin
+        },
+        {
+            path: '/savings_goals/list',
+            component: SavingsGoalListPage,
+            beforeEnter: checkLogin
+        },
+        {
+            path: '/savings_goals/detail',
+            component: SavingsGoalDetailPage,
             beforeEnter: checkLogin
         },
         {

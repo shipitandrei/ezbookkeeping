@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"math/big"
+	"slices"
 	"strings"
 	"time"
 
@@ -853,6 +854,7 @@ func (s *TransactionService) ModifyTransaction(c core.Context, transaction *mode
 	}
 
 	var newRelatedTransactionId int64
+	var newRelatedTransactionSavingsGoalId = int64(-1)
 
 	if changeToTransfer {
 		newRelatedTransactionId = s.GenerateUuid(uuid.UUID_TYPE_TRANSACTION)
@@ -969,6 +971,64 @@ func (s *TransactionService) ModifyTransaction(c core.Context, transaction *mode
 
 		if oldSourceAccount.Hidden || (oldDestinationAccount != nil && oldDestinationAccount.Hidden) {
 			return errs.ErrCannotAddTransactionToHiddenAccount
+		}
+
+		// Handle savings goal link
+		oldPrimarySavingsGoalId := oldTransaction.SavingsGoalId
+		oldRelatedSavingsGoalId := int64(0)
+
+		if oldPrimarySavingsGoalId == 0 && oldTransaction.Type == models.TRANSACTION_DB_TYPE_TRANSFER_OUT && oldTransaction.RelatedId != 0 {
+			oldRelatedTransaction := &models.Transaction{}
+			hasRelated, err := sess.ID(oldTransaction.RelatedId).Where("uid=? AND deleted=?", transaction.Uid, false).Get(oldRelatedTransaction)
+
+			if err != nil {
+				return err
+			} else if hasRelated {
+				oldRelatedSavingsGoalId = oldRelatedTransaction.SavingsGoalId
+			}
+		}
+
+		if oldPrimarySavingsGoalId != 0 || oldRelatedSavingsGoalId != 0 {
+			savingsGoal, err := GetSavingsGoalByGoalIdWithSession(sess, transaction.Uid, oldPrimarySavingsGoalId+oldRelatedSavingsGoalId)
+
+			if err != nil && !errs.IsCustomError(err) {
+				return err
+			}
+
+			if savingsGoal != nil {
+				var newPrimarySavingsGoalId int64
+				var newRelatedSavingsGoalId int64
+
+				if transaction.Type == models.TRANSACTION_DB_TYPE_TRANSFER_OUT {
+					if transaction.AccountId == savingsGoal.AccountId {
+						newPrimarySavingsGoalId = savingsGoal.GoalId
+					} else if transaction.RelatedAccountId == savingsGoal.AccountId {
+						newRelatedSavingsGoalId = savingsGoal.GoalId
+					}
+				} else {
+					if transaction.AccountId == savingsGoal.AccountId {
+						newPrimarySavingsGoalId = savingsGoal.GoalId
+					}
+				}
+
+				if newPrimarySavingsGoalId != oldPrimarySavingsGoalId {
+					transaction.SavingsGoalId = newPrimarySavingsGoalId
+					updateCols = append(updateCols, "savings_goal_id")
+				}
+
+				if newRelatedSavingsGoalId != oldRelatedSavingsGoalId && transaction.Type == models.TRANSACTION_DB_TYPE_TRANSFER_OUT {
+					newRelatedTransactionSavingsGoalId = newRelatedSavingsGoalId
+				}
+			} else {
+				if oldPrimarySavingsGoalId != 0 {
+					transaction.SavingsGoalId = 0
+					updateCols = append(updateCols, "savings_goal_id")
+				}
+
+				if oldRelatedSavingsGoalId != 0 && transaction.Type == models.TRANSACTION_DB_TYPE_TRANSFER_OUT {
+					newRelatedTransactionSavingsGoalId = 0
+				}
+			}
 		}
 
 		// Append modified columns and verify
@@ -1140,6 +1200,11 @@ func (s *TransactionService) ModifyTransaction(c core.Context, transaction *mode
 			}
 
 			relatedTransaction.TransactionTime = sameSecondLatestTransaction.TransactionTime + 1
+
+			if newRelatedTransactionSavingsGoalId >= 0 {
+				relatedTransaction.SavingsGoalId = newRelatedTransactionSavingsGoalId
+			}
+
 			createdRows, err := sess.Insert(relatedTransaction)
 
 			if err != nil {
@@ -1157,6 +1222,15 @@ func (s *TransactionService) ModifyTransaction(c core.Context, transaction *mode
 			}
 
 			relatedUpdateCols := s.getRelatedUpdateColumns(updateCols)
+
+			if newRelatedTransactionSavingsGoalId >= 0 {
+				relatedTransaction.SavingsGoalId = newRelatedTransactionSavingsGoalId
+
+				if !slices.Contains(relatedUpdateCols, "savings_goal_id") {
+					relatedUpdateCols = append(relatedUpdateCols, "savings_goal_id")
+				}
+			}
+
 			updatedRows, err := sess.ID(relatedTransaction.TransactionId).Cols(relatedUpdateCols...).Where("uid=? AND deleted=?", relatedTransaction.Uid, false).Update(relatedTransaction)
 
 			if err != nil {
@@ -2641,6 +2715,13 @@ func (s *TransactionService) doCreateTransaction(c core.Context, database datast
 		return errs.ErrTransferTransactionAmountCannotBeLessThanZero
 	}
 
+	// Get and verify savings goal
+	goal, err := ValidateGoalLinkedTransaction(sess, transaction.Uid, transaction, sourceAccount, destinationAccount)
+
+	if err != nil {
+		return err
+	}
+
 	// Get and verify category
 	err = s.isCategoryValid(sess, transaction)
 
@@ -2703,6 +2784,10 @@ func (s *TransactionService) doCreateTransaction(c core.Context, database datast
 
 	if transaction.Type == models.TRANSACTION_DB_TYPE_TRANSFER_OUT || transaction.Type == models.TRANSACTION_DB_TYPE_TRANSFER_IN {
 		relatedTransaction = s.GetRelatedTransferTransaction(transaction)
+
+		if goal != nil {
+			AssignSavingsGoalToTransferLeg(transaction, relatedTransaction, goal)
+		}
 	}
 
 	insertTransactionSavePointName := "insert_transaction"

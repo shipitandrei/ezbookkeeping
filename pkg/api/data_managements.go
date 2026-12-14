@@ -35,6 +35,7 @@ type DataManagementsApi struct {
 	importPresets           *services.ImportPresetsService
 	userCustomExchangeRates *services.UserCustomExchangeRatesService
 	insightsExploreres      *services.InsightsExplorerService
+	savingsGoals            *services.SavingsGoalService
 }
 
 // Initialize a data management api singleton instance
@@ -56,6 +57,7 @@ var (
 		importPresets:           services.ImportPresets,
 		userCustomExchangeRates: services.UserCustomExchangeRates,
 		insightsExploreres:      services.InsightsExplorers,
+		savingsGoals:            services.SavingsGoals,
 	}
 )
 
@@ -247,6 +249,13 @@ func (a *DataManagementsApi) ClearAllDataHandler(c *core.WebContext) (any, *errs
 
 	if err != nil {
 		log.Errorf(c, "[data_managements.ClearAllDataHandler] failed to delete all explorations, because %s", err.Error())
+		return nil, errs.Or(err, errs.ErrOperationFailed)
+	}
+
+	err = a.savingsGoals.DeleteAllSavingsGoals(c, uid)
+
+	if err != nil {
+		log.Errorf(c, "[data_managements.ClearAllDataHandler] failed to delete all savings goals, because %s", err.Error())
 		return nil, errs.Or(err, errs.ErrOperationFailed)
 	}
 

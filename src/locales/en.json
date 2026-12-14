@@ -1633,6 +1633,46 @@
         },
         "scheduledTransactionListPage": {
             "disabled": "Disabled"
+        },
+        "savingsGoalListPage": {
+            "noAvailableSavingsGoal": "No available savings goal",
+            "showArchivedGoals": "Show Archived Goals",
+            "hideArchivedGoals": "Hide Archived Goals",
+            "deleteGoalConfirmTip": "Are you sure you want to delete this savings goal? The linked transactions will be kept.",
+            "of": "of",
+            "goalTitle": "Savings Goal",
+            "progress": "Progress",
+            "savedAmount": "Saved Amount",
+            "targetAmount": "Target Amount"
+        },
+        "savingsGoalEditPage": {
+            "targetAmount": "Target Amount",
+            "initialSavedAmount": "Initial Saved Amount",
+            "linkedAccount": "Linked Account",
+            "selectLinkedAccount": "Select account",
+            "targetDate": "Target Date",
+            "noTargetDate": "No target date",
+            "inputSavingsGoalName": "Savings goal name cannot be blank",
+            "inputDescription": "Your savings goal description (optional)",
+            "inputTargetAmount": "Please enter the amount"
+        },
+        "savingsGoalDetailPage": {
+            "ofTarget": "of {target}",
+            "remainingAmount": "Remaining Amount",
+            "addContribution": "Contribute",
+            "addWithdrawal": "Withdraw",
+            "contributions": "Contributions & Withdrawals",
+            "noContributions": "No contributions or withdrawals yet",
+            "unlink": "Unlink",
+            "loadMore": "Load More",
+            "selectAccount": "Select account",
+            "fromAccount": "From {account}",
+            "toAccount": "To {account}",
+            "cannotModifyArchivedGoal": "This savings goal is archived",
+            "noTransferCategory": "No available transfer category",
+            "unableToAddContribution": "Unable to add transaction",
+            "unableToUnlinkTransaction": "Unable to unlink this transaction",
+            "transactionType": "Type"
         }
     },
     "OK": "OK",
@@ -3110,5 +3150,16 @@
     "Parameter Invalid": "Parameter Invalid",
     "Numeric Overflow": "Numeric Overflow",
     "Invalid date range": "Invalid date range",
-    "Click to close": "Click to close"
+    "Click to close": "Click to close",
+    "Savings Goals": "Savings Goals",
+    "Savings Goal": "Savings Goal",
+    "Savings Goal Name": "Savings Goal Name",
+    "Your savings goal name": "Your savings goal name",
+    "Your savings goal description (optional)": "Your savings goal description (optional)",
+    "Archive": "Archive",
+    "Archived": "Archived",
+    "Unarchive": "Unarchive",
+    "From Account": "From Account",
+    "To Account": "To Account",
+    "Comment": "Comment"
 }

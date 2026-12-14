@@ -3469,6 +3469,7 @@ func (a *TransactionsApi) createNewTransactionModel(uid int64, transactionCreate
 		AccountId:         transactionCreateReq.SourceAccountId,
 		Amount:            transactionCreateReq.SourceAmount,
 		HideAmount:        transactionCreateReq.HideAmount,
+		SavingsGoalId:     transactionCreateReq.SavingsGoalId,
 		Comment:           transactionCreateReq.Comment,
 		CreatedIp:         clientIp,
 	}

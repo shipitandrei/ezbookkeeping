@@ -540,6 +540,7 @@ export interface TransactionCreateRequest {
     readonly sourceAmount: number;
     readonly destinationAmount: number;
     readonly hideAmount: boolean;
+    readonly savingsGoalId?: string;
     readonly tagIds: string[];
     readonly pictureIds: string[];
     readonly comment: string;

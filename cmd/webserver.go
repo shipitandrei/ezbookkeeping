@@ -466,6 +466,17 @@ func startWebServer(c *core.CliContext) error {
 			apiV1Route.POST("/transaction/templates/move.json", bindApi(api.TransactionTemplates.TemplateMoveHandler, config))
 			apiV1Route.POST("/transaction/templates/delete.json", bindApi(api.TransactionTemplates.TemplateDeleteHandler, config))
 
+			// Savings Goals
+			apiV1Route.GET("/savings_goals/list.json", bindApi(api.SavingsGoalApis.SavingsGoalListHandler, config))
+			apiV1Route.GET("/savings_goals/get.json", bindApi(api.SavingsGoalApis.SavingsGoalGetHandler, config))
+			apiV1Route.GET("/savings_goals/transactions/list.json", bindApi(api.SavingsGoalApis.SavingsGoalTransactionListHandler, config))
+			apiV1Route.POST("/savings_goals/add.json", bindApi(api.SavingsGoalApis.SavingsGoalCreateHandler, config))
+			apiV1Route.POST("/savings_goals/modify.json", bindApi(api.SavingsGoalApis.SavingsGoalModifyHandler, config))
+			apiV1Route.POST("/savings_goals/archive.json", bindApi(api.SavingsGoalApis.SavingsGoalArchiveHandler, config))
+			apiV1Route.POST("/savings_goals/move.json", bindApi(api.SavingsGoalApis.SavingsGoalMoveHandler, config))
+			apiV1Route.POST("/savings_goals/delete.json", bindApi(api.SavingsGoalApis.SavingsGoalDeleteHandler, config))
+			apiV1Route.POST("/savings_goals/transaction/unlink.json", bindApi(api.SavingsGoalApis.SavingsGoalTransactionUnlinkHandler, config))
+
 			// Insights Explorers
 			apiV1Route.GET("/insights/explorers/list.json", bindApi(api.InsightsExplorers.InsightsExplorerListHandler, config))
 			apiV1Route.GET("/insights/explorers/get.json", bindApi(api.InsightsExplorers.InsightsExplorerGetHandler, config))

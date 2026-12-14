@@ -91,3 +91,18 @@ jobs:
         shell: bash
         run: |
           docker buildx imagetools inspect ${{ env.GHCR_IMAGE }}:savings-goals-${{ github.run_number }}
+
+      - name: Export image archive for offline deployment
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          docker pull ${{ env.GHCR_IMAGE }}:savings-goals-${{ github.run_number }}
+          docker save ${{ env.GHCR_IMAGE }}:savings-goals-${{ github.run_number }} -o ezbookkeeping-arm64-image.tar
+
+      - name: Upload image archive
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ezbookkeeping-arm64-image
+          path: ezbookkeeping-arm64-image.tar
+          retention-days: 30

@@ -124,7 +124,7 @@ function cancel(): void {
 }
 
 function findFirstTransferCategoryId(): string {
-    const transferCategories = transactionCategoriesStore.allTransactionCategories[CategoryType.Transfer.type];
+    const transferCategories = transactionCategoriesStore.allTransactionCategories[CategoryType.Transfer];
 
     if (!transferCategories || transferCategories.length < 1) {
         return '';

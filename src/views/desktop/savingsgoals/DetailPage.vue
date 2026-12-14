@@ -159,6 +159,7 @@ import type { SavingsGoal } from '@/models/savings_goal.ts';
 
 import { parseDateTimeFromUnixTimeWithTimezoneOffset, getTimezoneOffsetMinutes, formatDateTimeToLongDate } from '@/lib/datetime.ts';
 import services from '@/lib/services.ts';
+import { parseBigDecimal } from '@/lib/numeral.ts';
 
 import {
     mdiArrowLeft,
@@ -209,9 +210,9 @@ const linkedAccountName = computed<string>(() => {
     const account = accountsStore.allAccountsMap[currentGoal.value.accountId];
     return account ? account.name : '';
 });
-const goalSavedAmountDisplay = computed<string>(() => currentGoal.value ? formatAmountToLocalizedNumeralsWithCurrency(currentGoal.value.numericSavedAmount, currentGoal.value.currency) : '');
-const goalTargetAmountDisplay = computed<string>(() => currentGoal.value ? formatAmountToLocalizedNumeralsWithCurrency(currentGoal.value.numericTargetAmount, currentGoal.value.currency) : '');
-const goalRemainingAmountDisplay = computed<string>(() => currentGoal.value ? formatAmountToLocalizedNumeralsWithCurrency(currentGoal.value.numericTargetAmount - currentGoal.value.numericSavedAmount, currentGoal.value.currency) : '');
+const goalSavedAmountDisplay = computed<string>(() => currentGoal.value ? formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(currentGoal.value.numericSavedAmount), currentGoal.value.currency) : '');
+const goalTargetAmountDisplay = computed<string>(() => currentGoal.value ? formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(currentGoal.value.numericTargetAmount), currentGoal.value.currency) : '');
+const goalRemainingAmountDisplay = computed<string>(() => currentGoal.value ? formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(currentGoal.value.numericTargetAmount - currentGoal.value.numericSavedAmount), currentGoal.value.currency) : '');
 const targetDateDisplay = computed<string>(() => {
     if (!currentGoal.value || !currentGoal.value.targetDate) {
         return '';
@@ -313,7 +314,7 @@ function getTransactionTitle(transaction: TransactionInfoResponse): string {
 
 function getTransactionAmountDisplay(transaction: TransactionInfoResponse): string {
     const amount = isTransactionContribution(transaction) ? transaction.sourceAmount : -transaction.sourceAmount;
-    return formatAmountToLocalizedNumeralsWithCurrency(amount, currentGoal.value?.currency || '');
+    return formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(amount), currentGoal.value?.currency || '');
 }
 
 function getTransactionDateDisplay(transaction: TransactionInfoResponse): string {

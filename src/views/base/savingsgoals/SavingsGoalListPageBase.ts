@@ -7,6 +7,7 @@ import { useAccountsStore } from '@/stores/account.ts';
 import { useSavingsGoalsStore } from '@/stores/savingsGoal.ts';
 
 import { isDefined } from '@/lib/common.ts';
+import { parseBigDecimal } from '@/lib/numeral.ts';
 
 import type { SavingsGoal } from '@/models/savings_goal.ts';
 
@@ -41,7 +42,7 @@ export function useSavingsGoalListPageBase() {
             total += goal.numericSavedAmount;
         }
 
-        return formatAmountToLocalizedNumeralsWithCurrency(total, defaultCurrency.value);
+        return formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(total), defaultCurrency.value);
     });
 
     function isDefinedAccount(accountId: string): boolean {
@@ -59,15 +60,15 @@ export function useSavingsGoalListPageBase() {
     }
 
     function goalSavedAmount(goal: SavingsGoal): string {
-        return formatAmountToLocalizedNumeralsWithCurrency(goal.numericSavedAmount, goal.currency);
+        return formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(goal.numericSavedAmount), goal.currency);
     }
 
     function goalTargetAmount(goal: SavingsGoal): string {
-        return formatAmountToLocalizedNumeralsWithCurrency(goal.numericTargetAmount, goal.currency);
+        return formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(goal.numericTargetAmount), goal.currency);
     }
 
     function goalRemainingAmount(goal: SavingsGoal): string {
-        return formatAmountToLocalizedNumeralsWithCurrency(goal.numericTargetAmount - goal.numericSavedAmount, goal.currency);
+        return formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(goal.numericTargetAmount - goal.numericSavedAmount), goal.currency);
     }
 
     return {

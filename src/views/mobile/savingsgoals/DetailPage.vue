@@ -188,6 +188,7 @@ import { TRANSACTION_MAX_AMOUNT } from '@/consts/transaction.ts';
 import { parseDateTimeFromUnixTimeWithTimezoneOffset, getTimezoneOffsetMinutes, formatDateTimeToLongDate, getBrowserTimezoneOffsetMinutes } from '@/lib/datetime.ts';
 
 import services from '@/lib/services.ts';
+import { parseBigDecimal } from '@/lib/numeral.ts';
 
 const props = defineProps<{
     f7route: Router.Route;
@@ -235,9 +236,9 @@ const linkedAccountName = computed<string>(() => {
     const account = accountsStore.allAccountsMap[currentGoal.value.accountId];
     return account ? account.name : tt('pageSpecific.savingsGoalDetailPage.accountNotFound');
 });
-const goalSavedAmountDisplay = computed<string>(() => currentGoal.value ? formatAmountToLocalizedNumeralsWithCurrency(currentGoal.value.numericSavedAmount, currentGoal.value.currency) : '');
-const goalTargetAmountDisplay = computed<string>(() => currentGoal.value ? formatAmountToLocalizedNumeralsWithCurrency(currentGoal.value.numericTargetAmount, currentGoal.value.currency) : '');
-const goalRemainingAmountDisplay = computed<string>(() => currentGoal.value ? formatAmountToLocalizedNumeralsWithCurrency(currentGoal.value.numericTargetAmount - currentGoal.value.numericSavedAmount, currentGoal.value.currency) : '');
+const goalSavedAmountDisplay = computed<string>(() => currentGoal.value ? formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(currentGoal.value.numericSavedAmount), currentGoal.value.currency) : '');
+const goalTargetAmountDisplay = computed<string>(() => currentGoal.value ? formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(currentGoal.value.numericTargetAmount), currentGoal.value.currency) : '');
+const goalRemainingAmountDisplay = computed<string>(() => currentGoal.value ? formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(currentGoal.value.numericTargetAmount - currentGoal.value.numericSavedAmount), currentGoal.value.currency) : '');
 const targetDateDisplay = computed<string>(() => {
     if (!currentGoal.value || !currentGoal.value.targetDate) {
         return '';
@@ -246,7 +247,7 @@ const targetDateDisplay = computed<string>(() => {
     const dateTime = parseDateTimeFromUnixTimeWithTimezoneOffset(currentGoal.value.targetDate, getTimezoneOffsetMinutes(currentGoal.value.targetDate));
     return formatDateTimeToLongDate(dateTime);
 });
-const sheetAmountDisplay = computed<string>(() => formatAmountToLocalizedNumeralsWithCurrency(sheetAmount.value, currentGoal.value?.currency || ''));
+const sheetAmountDisplay = computed<string>(() => formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(sheetAmount.value), currentGoal.value?.currency || ''));
 const otherAccountName = computed<string>(() => {
     const account = accountsStore.allAccountsMap[otherAccountId.value];
     return account ? account.name : tt('pageSpecific.savingsGoalDetailPage.selectAccount');
@@ -267,7 +268,7 @@ function isTransactionContribution(transaction: TransactionInfoResponse): boolea
 
 function getTransactionAmountDisplay(transaction: TransactionInfoResponse): string {
     const amount = isTransactionContribution(transaction) ? transaction.sourceAmount : -transaction.sourceAmount;
-    return formatAmountToLocalizedNumeralsWithCurrency(amount, currentGoal.value?.currency || '');
+    return formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(amount), currentGoal.value?.currency || '');
 }
 
 function getTransactionAmountColorClass(transaction: TransactionInfoResponse): string {

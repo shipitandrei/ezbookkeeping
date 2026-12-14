@@ -138,6 +138,7 @@ import { TRANSACTION_MAX_AMOUNT } from '@/consts/transaction.ts';
 import { SavingsGoal } from '@/models/savings_goal.ts';
 import type { Account } from '@/models/account.ts';
 
+import { parseBigDecimal } from '@/lib/numeral.ts';
 import {
     getLocalDateFromYearDashMonthDashDay,
     getGregorianCalendarYearAndMonthFromLocalDate,
@@ -190,8 +191,8 @@ const linkedAccountName = computed<string>(() => {
     const account = accountsStore.allAccountsMap[currentGoal.value.accountId];
     return account ? account.name : tt('pageSpecific.savingsGoalEditPage.selectLinkedAccount');
 });
-const goalTargetAmountDisplay = computed<string>(() => formatAmountToLocalizedNumeralsWithCurrency(currentGoal.value.numericTargetAmount, currentGoal.value.currency || userStore.currentUserDefaultCurrency));
-const goalInitialAmountDisplay = computed<string>(() => formatAmountToLocalizedNumeralsWithCurrency(currentGoal.value.numericInitialAmount, currentGoal.value.currency || userStore.currentUserDefaultCurrency));
+const goalTargetAmountDisplay = computed<string>(() => formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(currentGoal.value.numericTargetAmount), currentGoal.value.currency || userStore.currentUserDefaultCurrency));
+const goalInitialAmountDisplay = computed<string>(() => formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(currentGoal.value.numericInitialAmount), currentGoal.value.currency || userStore.currentUserDefaultCurrency));
 const targetDateDisplay = computed<string>(() => {
     if (!targetDateValue.value) {
         return tt('pageSpecific.savingsGoalEditPage.noTargetDate');

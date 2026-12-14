@@ -112,8 +112,6 @@ import {
     getLocalDatetimeFromUnixTime
 } from '@/lib/datetime.ts';
 
-type OneColumnDialogLayoutType = InstanceType<typeof OneColumnDialogLayout>;
-
 const { tt } = useI18n();
 
 const desktopPageStore = useDesktopPageStore();

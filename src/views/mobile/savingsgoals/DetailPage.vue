@@ -185,7 +185,7 @@ import type { SavingsGoal } from '@/models/savings_goal.ts';
 
 import { TRANSACTION_MAX_AMOUNT } from '@/consts/transaction.ts';
 
-import { parseDateTimeFromUnixTimeWithTimezoneOffset, getTimezoneOffsetMinutes, formatDateTimeToLongDate, getBrowserTimezoneOffsetMinutes } from '@/lib/datetime.ts';
+import { parseDateTimeFromUnixTimeWithTimezoneOffset, getTimezoneOffsetMinutes, getBrowserTimezoneOffsetMinutes } from '@/lib/datetime.ts';
 
 import services from '@/lib/services.ts';
 import { parseBigDecimal } from '@/lib/numeral.ts';
@@ -195,7 +195,7 @@ const props = defineProps<{
     f7router: Router.Router;
 }>();
 
-const { tt, formatAmountToLocalizedNumeralsWithCurrency, getCurrentLanguageTextDirection } = useI18n();
+const { tt, formatAmountToLocalizedNumeralsWithCurrency, formatDateTimeToLongDate, getCurrentLanguageTextDirection } = useI18n();
 const { showToast, showAlert, routeBackOnError } = useI18nUIComponents();
 
 const userStore = useUserStore();

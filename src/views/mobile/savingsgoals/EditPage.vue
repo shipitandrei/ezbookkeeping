@@ -145,8 +145,7 @@ import {
     getUnixTimeFromLocalDatetime,
     getLocalDatetimeFromUnixTime,
     parseDateTimeFromUnixTimeWithTimezoneOffset,
-    getTimezoneOffsetMinutes,
-    formatDateTimeToLongDate
+    getTimezoneOffsetMinutes
 } from '@/lib/datetime.ts';
 
 const props = defineProps<{
@@ -154,7 +153,7 @@ const props = defineProps<{
     f7router: Router.Router;
 }>();
 
-const { tt, getAllCurrencies, formatAmountToLocalizedNumeralsWithCurrency } = useI18n();
+const { tt, getAllCurrencies, formatAmountToLocalizedNumeralsWithCurrency, formatDateTimeToLongDate } = useI18n();
 const { showToast, routeBackOnError } = useI18nUIComponents();
 
 const userStore = useUserStore();

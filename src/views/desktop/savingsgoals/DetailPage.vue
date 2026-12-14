@@ -157,7 +157,7 @@ import { TransactionType } from '@/core/transaction.ts';
 import type { TransactionInfoResponse } from '@/models/transaction.ts';
 import type { SavingsGoal } from '@/models/savings_goal.ts';
 
-import { parseDateTimeFromUnixTimeWithTimezoneOffset, getTimezoneOffsetMinutes, formatDateTimeToLongDate } from '@/lib/datetime.ts';
+import { parseDateTimeFromUnixTimeWithTimezoneOffset, getTimezoneOffsetMinutes } from '@/lib/datetime.ts';
 import services from '@/lib/services.ts';
 import { parseBigDecimal } from '@/lib/numeral.ts';
 
@@ -175,7 +175,7 @@ type EditDialogType = InstanceType<typeof SavingsGoalEditDialog>;
 type ContributionDialogType = InstanceType<typeof SavingsGoalContributionDialog>;
 type ConfirmDialogType = InstanceType<typeof ConfirmDialog>;
 
-const { tt, formatAmountToLocalizedNumeralsWithCurrency } = useI18n();
+const { tt, formatAmountToLocalizedNumeralsWithCurrency, formatDateTimeToLongDate } = useI18n();
 
 const route = useRoute();
 const router = useRouter();

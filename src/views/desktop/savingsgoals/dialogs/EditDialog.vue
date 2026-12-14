@@ -102,7 +102,7 @@ import { useAccountsStore } from '@/stores/account.ts';
 import { useSavingsGoalsStore } from '@/stores/savingsGoal.ts';
 
 import type { TextualYearMonthDay } from '@/core/datetime.ts';
-import type { SavingsGoal } from '@/models/savings_goal.ts';
+import { SavingsGoal } from '@/models/savings_goal.ts';
 import type { Account } from '@/models/account.ts';
 
 import {

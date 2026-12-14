@@ -4,7 +4,7 @@ import { SavingsGoalStatus } from '@/core/savings_goal.ts';
 
 import { SavingsGoal } from '@/models/savings_goal.ts';
 
-function createGoal(id: string, targetAmount: string, savedAmount: string, displayOrder: number, status: number = SavingsGoalStatus.Active.type): SavingsGoal {
+function createGoal(id: string, targetAmount: string, savedAmount: string, displayOrder: number = 1, status: number = SavingsGoalStatus.Active.type): SavingsGoal {
     return SavingsGoal.of({
         id: id,
         name: id,

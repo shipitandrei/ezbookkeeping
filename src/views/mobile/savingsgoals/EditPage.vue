@@ -132,7 +132,7 @@ import { useAccountsStore } from '@/stores/account.ts';
 import { useSavingsGoalsStore } from '@/stores/savingsGoal.ts';
 
 import type { TextualYearMonthDay } from '@/core/datetime.ts';
-import type { LocalizedCurrencyInfo } from '@/locales/helpers.ts';
+import type { LocalizedCurrencyInfo } from '@/core/currency.ts';
 import { TRANSACTION_MAX_AMOUNT } from '@/consts/transaction.ts';
 
 import { SavingsGoal } from '@/models/savings_goal.ts';

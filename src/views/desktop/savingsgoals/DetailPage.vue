@@ -153,7 +153,6 @@ import { useTransactionsStore } from '@/stores/transaction.ts';
 import { useSavingsGoalsStore } from '@/stores/savingsGoal.ts';
 import { useDesktopPageStore } from '@/stores/desktopPage.ts';
 
-import { TransactionType } from '@/core/transaction.ts';
 import type { TransactionInfoResponse } from '@/models/transaction.ts';
 import type { SavingsGoal } from '@/models/savings_goal.ts';
 

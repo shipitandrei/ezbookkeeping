@@ -171,7 +171,6 @@ import type { Router } from 'framework7/types';
 import { useI18n } from '@/locales/helpers.ts';
 import { useI18nUIComponents, showLoading, hideLoading } from '@/lib/ui/mobile.ts';
 
-import { useUserStore } from '@/stores/user.ts';
 import { useAccountsStore } from '@/stores/account.ts';
 import { useTransactionCategoriesStore } from '@/stores/transactionCategory.ts';
 import { useTransactionsStore } from '@/stores/transaction.ts';
@@ -198,7 +197,6 @@ const props = defineProps<{
 const { tt, formatAmountToLocalizedNumeralsWithCurrency, formatDateTimeToLongDate, getCurrentLanguageTextDirection } = useI18n();
 const { showToast, showAlert, routeBackOnError } = useI18nUIComponents();
 
-const userStore = useUserStore();
 const accountsStore = useAccountsStore();
 const transactionCategoriesStore = useTransactionCategoriesStore();
 const transactionsStore = useTransactionsStore();

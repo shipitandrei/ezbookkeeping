@@ -1654,7 +1654,8 @@
             "noTargetDate": "No target date",
             "inputSavingsGoalName": "Savings goal name cannot be blank",
             "inputDescription": "Your savings goal description (optional)",
-            "inputTargetAmount": "Please enter the amount"
+            "inputTargetAmount": "Please enter the amount",
+            "initialAmountFromAccountTip": "Defaults to the linked account balance. Adjust it if this account is used for other purposes too."
         },
         "savingsGoalDetailPage": {
             "ofTarget": "of {target}",
@@ -1672,7 +1673,9 @@
             "noTransferCategory": "No available transfer category",
             "unableToAddContribution": "Unable to add transaction",
             "unableToUnlinkTransaction": "Unable to unlink this transaction",
-            "transactionType": "Type"
+            "transactionType": "Type",
+            "accountBalance": "Account Balance",
+            "useAccountBalanceAsSavedAmount": "Use Account Balance as Saved Amount"
         }
     },
     "OK": "OK",
@@ -3151,6 +3154,7 @@
     "Numeric Overflow": "Numeric Overflow",
     "Invalid date range": "Invalid date range",
     "Click to close": "Click to close",
+    "Goals": "Goals",
     "Savings Goals": "Savings Goals",
     "Savings Goal": "Savings Goal",
     "Savings Goal Name": "Savings Goal Name",

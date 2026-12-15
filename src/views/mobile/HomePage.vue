@@ -26,6 +26,10 @@
                 <f7-icon f7="chart_pie" aria-hidden="true"></f7-icon>
                 <span class="tabbar-label">{{ tt('Statistics') }}</span>
             </f7-link>
+            <f7-link class="link" href="/savings_goals/list" :aria-label="tt('Savings Goals')">
+                <f7-icon f7="flag" aria-hidden="true"></f7-icon>
+                <span class="tabbar-label">{{ tt('Goals') }}</span>
+            </f7-link>
             <f7-link class="link" href="/settings" :aria-label="tt('Settings')">
                 <f7-icon f7="gear_alt" aria-hidden="true"></f7-icon>
                 <span class="tabbar-label">{{ tt('Settings') }}</span>

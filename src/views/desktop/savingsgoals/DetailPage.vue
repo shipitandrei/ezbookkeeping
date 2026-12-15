@@ -18,6 +18,10 @@
                         <v-btn class="ms-2" color="default" variant="outlined"
                                :disabled="loading || updating || !currentGoal || currentGoal.archived"
                                @click="showContributionDialog(false)">{{ tt('pageSpecific.savingsGoalDetailPage.addWithdrawal') }}</v-btn>
+                        <v-btn class="ms-2" color="primary" variant="outlined"
+                               :disabled="loading || updating"
+                               v-if="canUseAccountBalanceAsSavedAmount"
+                               @click="useAccountBalanceAsSavedAmount">{{ tt('pageSpecific.savingsGoalDetailPage.useAccountBalanceAsSavedAmount') }}</v-btn>
                         <v-btn density="comfortable" color="default" variant="text" class="ms-2"
                                :aria-label="tt('More')" :disabled="loading || updating" :icon="true">
                             <v-icon :icon="mdiDotsVertical" />
@@ -66,6 +70,10 @@
                         <v-col cols="12" md="4">
                             <span class="text-medium-emphasis">{{ tt('pageSpecific.savingsGoalEditPage.linkedAccount') }}</span>
                             <span class="ms-2">{{ linkedAccountName }}</span>
+                        </v-col>
+                        <v-col cols="12" md="4">
+                            <span class="text-medium-emphasis">{{ tt('pageSpecific.savingsGoalDetailPage.accountBalance') }}</span>
+                            <span class="ms-2">{{ linkedAccountBalanceDisplay }}</span>
                         </v-col>
                         <v-col cols="12" md="4" v-if="currentGoal.targetDate">
                             <span class="text-medium-emphasis">{{ tt('pageSpecific.savingsGoalEditPage.targetDate') }}</span>
@@ -209,6 +217,24 @@ const linkedAccountName = computed<string>(() => {
     const account = accountsStore.allAccountsMap[currentGoal.value.accountId];
     return account ? account.name : '';
 });
+const linkedAccountBalance = computed<number>(() => {
+    if (!currentGoal.value) {
+        return 0;
+    }
+
+    const account = accountsStore.allAccountsMap[currentGoal.value.accountId];
+    return account ? (account.numericBalance || 0) : 0;
+});
+const linkedAccountBalanceDisplay = computed<string>(() => currentGoal.value ? formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(linkedAccountBalance.value), currentGoal.value.currency) : '');
+const accountBalanceInitialAmount = computed<number>(() => {
+    if (!currentGoal.value) {
+        return 0;
+    }
+
+    const linkedAmount = currentGoal.value.numericSavedAmount - currentGoal.value.numericInitialAmount;
+    return Math.max(0, linkedAccountBalance.value - linkedAmount);
+});
+const canUseAccountBalanceAsSavedAmount = computed<boolean>(() => !!currentGoal.value && !currentGoal.value.archived && accountBalanceInitialAmount.value !== currentGoal.value.numericInitialAmount);
 const goalSavedAmountDisplay = computed<string>(() => currentGoal.value ? formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(currentGoal.value.numericSavedAmount), currentGoal.value.currency) : '');
 const goalTargetAmountDisplay = computed<string>(() => currentGoal.value ? formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(currentGoal.value.numericTargetAmount), currentGoal.value.currency) : '');
 const goalRemainingAmountDisplay = computed<string>(() => currentGoal.value ? formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(currentGoal.value.numericTargetAmount - currentGoal.value.numericSavedAmount), currentGoal.value.currency) : '');
@@ -358,6 +384,29 @@ function archiveGoal(archived: boolean): void {
     savingsGoalsStore.archiveSavingsGoal({
         goal: currentGoal.value,
         archived: archived
+    }).then(() => {
+        updating.value = false;
+    }).catch(error => {
+        updating.value = false;
+
+        if (!error.processed) {
+            desktopPageStore.addErrorToast(error);
+        }
+    });
+}
+
+function useAccountBalanceAsSavedAmount(): void {
+    if (!currentGoal.value || updating.value) {
+        return;
+    }
+
+    const updatedGoal = currentGoal.value.clone();
+    updatedGoal.numericInitialAmount = accountBalanceInitialAmount.value;
+
+    updating.value = true;
+
+    savingsGoalsStore.saveSavingsGoal({
+        goal: updatedGoal
     }).then(() => {
         updating.value = false;
     }).catch(error => {

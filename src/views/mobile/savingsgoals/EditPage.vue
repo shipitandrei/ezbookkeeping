@@ -48,6 +48,7 @@
                 link="#" no-chevron
                 class="list-item-with-header-and-title"
                 :header="tt('pageSpecific.savingsGoalEditPage.initialSavedAmount')"
+                :footer="!editGoalId ? tt('pageSpecific.savingsGoalEditPage.initialAmountFromAccountTip') : ''"
                 :title="goalInitialAmountDisplay"
                 @click="showInitialAmountSheet = true"
             >
@@ -171,6 +172,7 @@ const showAccountSheet = ref<boolean>(false);
 const showTargetDateSheet = ref<boolean>(false);
 
 const currentGoal = ref<SavingsGoal>(SavingsGoal.createNewGoal());
+const initialAmountAutoFilledValue = ref<number>(0);
 const targetDateValue = ref<TextualYearMonthDay | ''>('');
 
 const allCurrencies = computed<LocalizedCurrencyInfo[]>(() => getAllCurrencies());
@@ -211,6 +213,8 @@ function init(): void {
     if (query['id']) {
         editGoalId.value = query['id'];
     }
+
+    initialAmountAutoFilledValue.value = 0;
 
     savingsGoalsStore.loadAllSavingsGoals({ force: false }).then(() => {
         if (editGoalId.value) {
@@ -254,6 +258,13 @@ watch(() => currentGoal.value.accountId, (newAccountId) => {
 
     if (account && !editGoalId.value) {
         currentGoal.value.currency = account.currency;
+
+        if (currentGoal.value.numericInitialAmount === initialAmountAutoFilledValue.value) {
+            const accountBalance = Math.max(0, account.numericBalance || 0);
+
+            currentGoal.value.numericInitialAmount = accountBalance;
+            initialAmountAutoFilledValue.value = accountBalance;
+        }
     }
 });
 

@@ -1654,7 +1654,8 @@
             "noTargetDate": "无目标日期",
             "inputSavingsGoalName": "储蓄目标名称不能为空",
             "inputDescription": "请输入储蓄目标描述（可选）",
-            "inputTargetAmount": "请输入金额"
+            "inputTargetAmount": "请输入金额",
+            "initialAmountFromAccountTip": "默认等于关联账户余额，如该账户还有其他用途，请调整。"
         },
         "savingsGoalDetailPage": {
             "ofTarget": "目标 {target}",
@@ -1672,7 +1673,9 @@
             "noTransferCategory": "暂无可用的转账类别",
             "unableToAddContribution": "无法添加交易",
             "unableToUnlinkTransaction": "无法取消关联该交易",
-            "transactionType": "类型"
+            "transactionType": "类型",
+            "accountBalance": "账户余额",
+            "useAccountBalanceAsSavedAmount": "以账户余额作为已存金额"
         }
     },
     "OK": "确定",
@@ -3151,6 +3154,7 @@
     "Numeric Overflow": "数值溢出",
     "Invalid date range": "无效的日期范围",
     "Click to close": "点击关闭",
+    "Goals": "目标",
     "Savings Goals": "储蓄目标",
     "Savings Goal": "储蓄目标",
     "Savings Goal Name": "储蓄目标名称",

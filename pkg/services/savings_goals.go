@@ -357,8 +357,21 @@ func (s *SavingsGoalService) GetSavingsGoalSavedAmounts(c core.Context, uid int6
 		return savedAmounts, linkedTransactionCounts, nil
 	}
 
+	var goals []*models.SavingsGoal
+	err := s.UserDataDB(uid).NewSession(c).Cols("goal_id", "initial_amount").Where("uid=? AND deleted=?", uid, false).In("goal_id", goalIds).Find(&goals)
+
+	if err != nil {
+		return nil, nil, err
+	}
+
+	for i := 0; i < len(goals); i++ {
+		if goals[i].InitialAmount != 0 {
+			savedAmounts[goals[i].GoalId] = safeAdd(savedAmounts[goals[i].GoalId], goals[i].InitialAmount)
+		}
+	}
+
 	var transactions []*models.Transaction
-	err := s.UserDataDB(uid).NewSession(c).Cols("savings_goal_id", "type", "amount").Where("uid=? AND deleted=?", uid, false).In("savings_goal_id", goalIds).Find(&transactions)
+	err = s.UserDataDB(uid).NewSession(c).Cols("savings_goal_id", "type", "amount").Where("uid=? AND deleted=?", uid, false).In("savings_goal_id", goalIds).Find(&transactions)
 
 	if err != nil {
 		return nil, nil, err

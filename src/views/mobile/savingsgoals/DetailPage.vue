@@ -14,26 +14,20 @@
                 <div class="savings-goal-detail-target text-color-gray" v-if="currentGoal.numericTargetAmount > 0">
                     {{ tt('pageSpecific.savingsGoalDetailPage.ofTarget', { target: goalTargetAmountDisplay }) }}
                 </div>
+                <f7-chip class="margin-top-half" color="orange" :text="tt('Archived')" v-if="currentGoal.archived"></f7-chip>
             </div>
             <f7-progressbar class="savings-goal-progressbar" :progress="currentGoal.completionPercent"></f7-progressbar>
-            <div class="savings-goal-detail-percent text-align-center text-color-gray">{{ currentGoal.completionPercent }}%</div>
+            <div class="savings-goal-detail-percent text-align-center text-color-primary">{{ currentGoal.completionPercent }}%</div>
 
-            <div class="savings-goal-detail-info display-flex justify-content-center text-color-gray margin-top-half" v-if="currentGoal.description">
+            <div class="savings-goal-detail-info savings-goal-detail-description display-flex justify-content-center text-color-gray margin-top-half" v-if="currentGoal.description">
                 <span class="text-align-center">{{ currentGoal.description }}</span>
             </div>
 
             <f7-list strong inset dividers class="savings-goal-detail-info-list">
-                <f7-list-item :header="tt('pageSpecific.savingsGoalEditPage.linkedAccount')" :title="linkedAccountName"></f7-list-item>
-                <f7-list-item :header="tt('pageSpecific.savingsGoalDetailPage.remainingAmount')" :title="goalRemainingAmountDisplay" v-if="currentGoal.numericTargetAmount > 0"></f7-list-item>
-                <f7-list-item :header="tt('pageSpecific.savingsGoalEditPage.targetDate')" :title="targetDateDisplay" v-if="currentGoal.targetDate"></f7-list-item>
+                <f7-list-item :title="tt('pageSpecific.savingsGoalEditPage.linkedAccount')" :after="linkedAccountName"></f7-list-item>
+                <f7-list-item :title="tt('pageSpecific.savingsGoalDetailPage.remainingAmount')" :after="goalRemainingAmountDisplay" v-if="currentGoal.numericTargetAmount > 0"></f7-list-item>
+                <f7-list-item :title="tt('pageSpecific.savingsGoalEditPage.targetDate')" :after="targetDateDisplay" v-if="currentGoal.targetDate"></f7-list-item>
             </f7-list>
-
-            <div class="display-flex">
-                <f7-button class="w-100" large fill color="primary" :class="{ 'disabled': updating }" @click="showContributionSheet(true)">{{ tt('pageSpecific.savingsGoalDetailPage.addContribution') }}</f7-button>
-            </div>
-            <div class="display-flex margin-top-half">
-                <f7-button class="w-100" large fill color="orange" :class="{ 'disabled': updating }" @click="showContributionSheet(false)">{{ tt('pageSpecific.savingsGoalDetailPage.addWithdrawal') }}</f7-button>
-            </div>
         </f7-block>
 
         <f7-block-title>{{ tt('pageSpecific.savingsGoalDetailPage.contributions') }}</f7-block-title>
@@ -101,66 +95,6 @@
             </f7-actions-group>
         </f7-actions>
 
-        <f7-sheet style="height: auto" :opened="showSheet" @sheet:closed="showSheet = false" v-if="currentGoal">
-            <f7-toolbar>
-                <div class="display-flex justify-content-center w-100">
-                    <span class="font-weight-bold">{{ isContribution ? tt('pageSpecific.savingsGoalDetailPage.addContribution') : tt('pageSpecific.savingsGoalDetailPage.addWithdrawal') }}</span>
-                </div>
-            </f7-toolbar>
-            <f7-page-content>
-                <f7-list strong inset dividers>
-                    <f7-list-item
-                        link="#" no-chevron
-                        class="list-item-with-header-and-title"
-                        :header="tt('Amount')"
-                        :title="sheetAmountDisplay"
-                        @click="showSheetAmountPad = true"
-                    >
-                        <number-pad-sheet :min-value="1"
-                                          :max-value="TRANSACTION_MAX_AMOUNT"
-                                          :currency="currentGoal.currency"
-                                          v-model:show="showSheetAmountPad"
-                                          v-model="sheetAmount">
-                        </number-pad-sheet>
-                    </f7-list-item>
-
-                    <f7-list-item
-                        class="list-item-with-header-and-title"
-                        link="#" no-chevron
-                        :header="isContribution ? tt('From Account') : tt('To Account')"
-                        :title="otherAccountName"
-                        @click="showOtherAccountSheet = true"
-                    >
-                        <two-column-list-item-selection-sheet primary-key-field="id" primary-value-field="category"
-                                                              primary-title-field="name" primary-footer-field="displayBalance"
-                                                              primary-icon-field="icon" primary-icon-type-field="iconType" primary-icon-type="account"
-                                                              primary-sub-items-field="accounts"
-                                                              :primary-title-i18n="true"
-                                                              secondary-key-field="id" secondary-value-field="id"
-                                                              secondary-title-field="name" secondary-footer-field="displayBalance"
-                                                              secondary-icon-field="icon" secondary-icon-type-field="iconType" secondary-icon-type="account" secondary-color-field="color"
-                                                              :enable-filter="true" :filter-placeholder="tt('Find account')" :filter-no-items-text="tt('No available account')"
-                                                              :items="allVisibleCategorizedAccounts"
-                                                              v-model:show="showOtherAccountSheet"
-                                                              v-model="otherAccountId">
-                        </two-column-list-item-selection-sheet>
-                    </f7-list-item>
-
-                    <f7-list-input
-                        type="text"
-                        autocomplete="off"
-                        clear-button
-                        :label="tt('Comment')"
-                        :placeholder="tt('Comment')"
-                        v-model:value="sheetComment"
-                    ></f7-list-input>
-                </f7-list>
-
-                <f7-block class="display-flex justify-content-center">
-                    <f7-button class="w-100" large fill color="primary" :class="{ 'disabled': updating }" @click="saveContribution">{{ tt('Save') }}</f7-button>
-                </f7-block>
-            </f7-page-content>
-        </f7-sheet>
     </f7-page>
 </template>
 
@@ -172,19 +106,14 @@ import { useI18n } from '@/locales/helpers.ts';
 import { useI18nUIComponents, showLoading, hideLoading } from '@/lib/ui/mobile.ts';
 
 import { useAccountsStore } from '@/stores/account.ts';
-import { useTransactionCategoriesStore } from '@/stores/transactionCategory.ts';
-import { useTransactionsStore } from '@/stores/transaction.ts';
 import { useSavingsGoalsStore } from '@/stores/savingsGoal.ts';
 
 import { TextDirection } from '@/core/text.ts';
 import { TransactionType } from '@/core/transaction.ts';
-import { CategoryType } from '@/core/category.ts';
 import type { TransactionInfoResponse } from '@/models/transaction.ts';
 import type { SavingsGoal } from '@/models/savings_goal.ts';
 
-import { TRANSACTION_MAX_AMOUNT } from '@/consts/transaction.ts';
-
-import { parseDateTimeFromUnixTimeWithTimezoneOffset, getTimezoneOffsetMinutes, getBrowserTimezoneOffsetMinutes } from '@/lib/datetime.ts';
+import { parseDateTimeFromUnixTimeWithTimezoneOffset, getTimezoneOffsetMinutes } from '@/lib/datetime.ts';
 
 import services from '@/lib/services.ts';
 import { parseBigDecimal } from '@/lib/numeral.ts';
@@ -195,17 +124,14 @@ const props = defineProps<{
 }>();
 
 const { tt, formatAmountToLocalizedNumeralsWithCurrency, formatDateTimeToLongDate, getCurrentLanguageTextDirection } = useI18n();
-const { showToast, showAlert, routeBackOnError } = useI18nUIComponents();
+const { showToast, routeBackOnError } = useI18nUIComponents();
 
 const accountsStore = useAccountsStore();
-const transactionCategoriesStore = useTransactionCategoriesStore();
-const transactionsStore = useTransactionsStore();
 const savingsGoalsStore = useSavingsGoalsStore();
 
 const goalId = ref<string>('');
 const loadingTransactions = ref<boolean>(false);
 const loadingError = ref<unknown | null>(null);
-const updating = ref<boolean>(false);
 
 const transactions = ref<TransactionInfoResponse[]>([]);
 const transactionTotalCount = ref<number>(0);
@@ -214,15 +140,6 @@ const hasMoreTransactions = ref<boolean>(false);
 
 const showMoreActionSheet = ref<boolean>(false);
 const showDeleteActionSheet = ref<boolean>(false);
-const showSheet = ref<boolean>(false);
-const showSheetAmountPad = ref<boolean>(false);
-const showOtherAccountSheet = ref<boolean>(false);
-
-const isContribution = ref<boolean>(true);
-const sheetAmount = ref<number>(0);
-const otherAccountId = ref<string>('');
-const sheetComment = ref<string>('');
-
 const textDirection = computed<TextDirection>(() => getCurrentLanguageTextDirection());
 
 const currentGoal = computed<SavingsGoal | null>(() => savingsGoalsStore.allSavingsGoalsMap[goalId.value] || null);
@@ -245,13 +162,6 @@ const targetDateDisplay = computed<string>(() => {
     const dateTime = parseDateTimeFromUnixTimeWithTimezoneOffset(currentGoal.value.targetDate, getTimezoneOffsetMinutes(currentGoal.value.targetDate));
     return formatDateTimeToLongDate(dateTime);
 });
-const sheetAmountDisplay = computed<string>(() => formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(sheetAmount.value), currentGoal.value?.currency || ''));
-const otherAccountName = computed<string>(() => {
-    const account = accountsStore.allAccountsMap[otherAccountId.value];
-    return account ? account.name : tt('pageSpecific.savingsGoalDetailPage.selectAccount');
-});
-const allVisibleCategorizedAccounts = computed(() => accountsStore.allCategorizedAccountsMap);
-
 function getTransactionTitle(transaction: TransactionInfoResponse): string {
     if (transaction.sourceAccountId === (currentGoal.value?.accountId || '')) {
         return tt('pageSpecific.savingsGoalDetailPage.toAccount', { account: accountsStore.allAccountsMap[transaction.destinationAccountId]?.name || '' });
@@ -336,126 +246,6 @@ function reload(done?: () => void): void {
             showToast(error.message || error);
         }
     });
-}
-
-function showContributionSheet(contribution: boolean): void {
-    if (!currentGoal.value) {
-        return;
-    }
-
-    if (currentGoal.value.archived) {
-        showAlert(tt('pageSpecific.savingsGoalDetailPage.cannotModifyArchivedGoal'));
-        return;
-    }
-
-    isContribution.value = contribution;
-    sheetAmount.value = 0;
-    sheetComment.value = '';
-    otherAccountId.value = '';
-    showSheet.value = true;
-}
-
-function saveContribution(): void {
-    if (!currentGoal.value) {
-        return;
-    }
-
-    if (!sheetAmount.value || sheetAmount.value === 0) {
-        showToast(tt('pageSpecific.savingsGoalEditPage.inputTargetAmount'));
-        return;
-    }
-
-    if (!otherAccountId.value) {
-        showToast(tt('pageSpecific.savingsGoalDetailPage.selectAccount'));
-        return;
-    }
-
-    const transferCategoryId = findFirstTransferCategoryId();
-
-    if (!transferCategoryId) {
-        showToast(tt('pageSpecific.savingsGoalDetailPage.noTransferCategory'));
-        return;
-    }
-
-    updating.value = true;
-    showLoading(() => updating.value);
-
-    const goalAccount = currentGoal.value.accountId;
-    const otherAccount = otherAccountId.value;
-
-    services.addTransaction({
-        type: TransactionType.Transfer,
-        categoryId: transferCategoryId,
-        time: Math.floor(Date.now() / 1000),
-        utcOffset: getBrowserTimezoneOffsetMinutes(Math.floor(Date.now() / 1000)),
-        sourceAccountId: isContribution.value ? otherAccount : goalAccount,
-        destinationAccountId: isContribution.value ? goalAccount : otherAccount,
-        sourceAmount: Math.abs(sheetAmount.value),
-        destinationAmount: Math.abs(sheetAmount.value),
-        hideAmount: false,
-        tagIds: [],
-        pictureIds: [],
-        comment: sheetComment.value,
-        savingsGoalId: currentGoal.value.id,
-        clientSessionId: 'sgt_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 10)
-    }).then(response => {
-        const data = response.data;
-
-        updating.value = false;
-        hideLoading();
-
-        if (!data || !data.success || !data.result) {
-            showToast('Unable to add transaction');
-            return;
-        }
-
-        transactionsStore.updateStoreInvalidState({
-            reconciliationStatement: true,
-            accountList: true,
-            overview: true,
-            statistics: true,
-            explorer: true
-        });
-
-        showSheet.value = false;
-        transactionPage.value = 0;
-        loadGoalTransactions(true);
-
-        savingsGoalsStore.loadAllSavingsGoals({ force: true }).catch(() => {
-            //
-        });
-    }).catch(error => {
-        updating.value = false;
-        hideLoading();
-
-        if (!error.processed) {
-            showToast(error.message || error);
-        }
-    });
-}
-
-function findFirstTransferCategoryId(): string {
-    const transferCategories = transactionCategoriesStore.allTransactionCategories[CategoryType.Transfer];
-
-    if (!transferCategories || transferCategories.length < 1) {
-        return '';
-    }
-
-    for (const category of transferCategories) {
-        if (category.hidden) {
-            continue;
-        }
-
-        if (category.subCategories && category.subCategories.length > 0) {
-            for (const subCategory of category.subCategories) {
-                if (!subCategory.hidden) {
-                    return subCategory.id;
-                }
-            }
-        }
-    }
-
-    return '';
 }
 
 function unlink(transaction: TransactionInfoResponse): void {
@@ -571,10 +361,6 @@ function init(): void {
         //
     });
 
-    transactionCategoriesStore.loadAllCategories({ force: false }).catch(() => {
-        //
-    });
-
     if (savingsGoalsStore.savingsGoalListStateInvalid) {
         savingsGoalsStore.loadAllSavingsGoals({ force: false }).then(() => {
             loadGoalTransactions(true);
@@ -603,12 +389,23 @@ init();
 }
 
 .savings-goal-detail-percent {
-    margin-top: 8px;
+    margin-top: 10px;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.savings-goal-detail-description {
+    font-style: italic;
 }
 
 .savings-goal-progressbar {
-    margin-top: 12px;
-    height: 8px;
+    margin-top: 16px;
+    height: 12px;
+    border-radius: 6px;
+}
+
+.savings-goal-progressbar span {
+    border-radius: 6px;
 }
 
 .savings-goal-detail-info {

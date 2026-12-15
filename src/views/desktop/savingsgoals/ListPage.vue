@@ -92,28 +92,16 @@
 
                                 <div class="savings-goal-progress cursor-pointer" @click="showDetail(goal)">
                                     <div class="d-flex align-center justify-space-between">
-                                        <span class="text-medium-emphasis">{{ goalSavedAmount(goal) }}</span>
+                                        <span class="font-weight-bold">{{ goalSavedAmount(goal) }}</span>
                                         <span class="text-medium-emphasis ms-4" v-if="goal.numericTargetAmount > 0">{{ tt('pageSpecific.savingsGoalListPage.of') }} {{ goalTargetAmount(goal) }}</span>
                                     </div>
                                     <v-progress-linear class="savings-goal-progressbar mt-1" rounded
                                                        :model-value="goal.completionPercent" color="primary"/>
-                                    <div class="text-end text-medium-emphasis mt-1">{{ goal.completionPercent }}%</div>
+                                    <div class="text-end mt-1 font-weight-medium">{{ goal.completionPercent }}%</div>
                                 </div>
 
                                 <div class="savings-goal-operations">
                                     <template v-if="hoveredGoalId === goal.id && !loading">
-                                        <v-btn class="px-2" color="default"
-                                               density="comfortable" variant="text"
-                                               :prepend-icon="mdiTrendingUp"
-                                               @click="showContributionDialog(goal, true)">
-                                            {{ tt('pageSpecific.savingsGoalDetailPage.addContribution') }}
-                                        </v-btn>
-                                        <v-btn class="px-2" color="default"
-                                               density="comfortable" variant="text"
-                                               :prepend-icon="mdiTrendingDown"
-                                               @click="showContributionDialog(goal, false)">
-                                            {{ tt('pageSpecific.savingsGoalDetailPage.addWithdrawal') }}
-                                        </v-btn>
                                         <v-btn class="px-2" color="default"
                                                density="comfortable" variant="text"
                                                :prepend-icon="goal.archived ? mdiArchiveArrowUpOutline : mdiArchiveOutline"
@@ -152,13 +140,11 @@
     </v-row>
 
     <savings-goal-edit-dialog ref="editDialog"/>
-    <savings-goal-contribution-dialog ref="contributionDialog"/>
     <confirm-dialog ref="confirmDialog"/>
 </template>
 
 <script setup lang="ts">
 import SavingsGoalEditDialog from './dialogs/EditDialog.vue';
-import SavingsGoalContributionDialog from './dialogs/ContributionDialog.vue';
 import ConfirmDialog from '@/components/desktop/ConfirmDialog.vue';
 
 import { ref, computed, useTemplateRef } from 'vue';
@@ -181,15 +167,12 @@ import {
     mdiFlagOutline,
     mdiArchiveOutline,
     mdiArchiveArrowUpOutline,
-    mdiTrendingUp,
-    mdiTrendingDown,
     mdiSortAlphabeticalAscending,
     mdiSortAlphabeticalDescending,
     mdiDotsVertical
 } from '@mdi/js';
 
 type EditDialogType = InstanceType<typeof SavingsGoalEditDialog>;
-type ContributionDialogType = InstanceType<typeof SavingsGoalContributionDialog>;
 type ConfirmDialogType = InstanceType<typeof ConfirmDialog>;
 
 const { tt } = useI18n();
@@ -209,7 +192,6 @@ const savingsGoalsStore = useSavingsGoalsStore();
 const desktopPageStore = useDesktopPageStore();
 
 const editDialog = useTemplateRef<EditDialogType>('editDialog');
-const contributionDialog = useTemplateRef<ContributionDialogType>('contributionDialog');
 const confirmDialog = useTemplateRef<ConfirmDialogType>('confirmDialog');
 
 const updating = ref<boolean>(false);
@@ -251,15 +233,6 @@ function edit(goal: SavingsGoal): void {
 
 function showDetail(goal: SavingsGoal): void {
     router.push('/savings_goals/detail?id=' + goal.id);
-}
-
-function showContributionDialog(goal: SavingsGoal, contribution: boolean): void {
-    if (goal.archived) {
-        desktopPageStore.addToast(tt('pageSpecific.savingsGoalDetailPage.cannotModifyArchivedGoal'));
-        return;
-    }
-
-    contributionDialog.value?.open(goal, contribution);
 }
 
 function archive(goal: SavingsGoal, archived: boolean): void {

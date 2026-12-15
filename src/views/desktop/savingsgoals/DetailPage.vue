@@ -12,12 +12,6 @@
                         <span>{{ currentGoal ? currentGoal.name : tt('Savings Goal') }}</span>
                         <v-chip class="ms-2" size="x-small" color="secondary" v-if="currentGoal && currentGoal.archived">{{ tt('Archived') }}</v-chip>
                         <v-spacer/>
-                        <v-btn class="ms-2" color="primary" variant="tonal"
-                               :disabled="loading || updating || !currentGoal || currentGoal.archived"
-                               @click="showContributionDialog(true)">{{ tt('pageSpecific.savingsGoalDetailPage.addContribution') }}</v-btn>
-                        <v-btn class="ms-2" color="default" variant="outlined"
-                               :disabled="loading || updating || !currentGoal || currentGoal.archived"
-                               @click="showContributionDialog(false)">{{ tt('pageSpecific.savingsGoalDetailPage.addWithdrawal') }}</v-btn>
                         <v-btn density="comfortable" color="default" variant="text" class="ms-2"
                                :aria-label="tt('More')" :disabled="loading || updating" :icon="true">
                             <v-icon :icon="mdiDotsVertical" />
@@ -44,21 +38,21 @@
                     <v-row class="savings-goal-summary">
                         <v-col cols="12" md="4">
                             <div class="text-medium-emphasis">{{ tt('pageSpecific.savingsGoalListPage.savedAmount') }}</div>
-                            <div class="text-body-large text-primary">{{ goalSavedAmountDisplay }}</div>
+                            <div class="text-h4 font-weight-bold text-primary">{{ goalSavedAmountDisplay }}</div>
                         </v-col>
                         <v-col cols="12" md="4" v-if="currentGoal.numericTargetAmount > 0">
                             <div class="text-medium-emphasis">{{ tt('pageSpecific.savingsGoalListPage.targetAmount') }}</div>
-                            <div class="text-body-large">{{ goalTargetAmountDisplay }}</div>
+                            <div class="text-h6 font-weight-medium">{{ goalTargetAmountDisplay }}</div>
                         </v-col>
                         <v-col cols="12" md="4" v-if="currentGoal.numericTargetAmount > 0">
                             <div class="text-medium-emphasis">{{ tt('pageSpecific.savingsGoalDetailPage.remainingAmount') }}</div>
-                            <div class="text-body-large">{{ goalRemainingAmountDisplay }}</div>
+                            <div class="text-h6 font-weight-medium">{{ goalRemainingAmountDisplay }}</div>
                         </v-col>
                     </v-row>
 
-                    <v-progress-linear class="savings-goal-detail-progressbar" rounded
+                    <v-progress-linear class="savings-goal-detail-progressbar" rounded height="10"
                                        :model-value="currentGoal.completionPercent" color="primary"/>
-                    <div class="text-end text-medium-emphasis mt-1">{{ currentGoal.completionPercent }}%</div>
+                    <div class="text-end mt-1 font-weight-bold">{{ currentGoal.completionPercent }}%</div>
 
                     <div class="text-medium-emphasis mt-2" v-if="currentGoal.description">{{ currentGoal.description }}</div>
 
@@ -134,13 +128,11 @@
     </v-row>
 
     <savings-goal-edit-dialog ref="editDialog"/>
-    <savings-goal-contribution-dialog ref="contributionDialog"/>
     <confirm-dialog ref="confirmDialog"/>
 </template>
 
 <script setup lang="ts">
 import SavingsGoalEditDialog from './dialogs/EditDialog.vue';
-import SavingsGoalContributionDialog from './dialogs/ContributionDialog.vue';
 import ConfirmDialog from '@/components/desktop/ConfirmDialog.vue';
 
 import { ref, computed, useTemplateRef } from 'vue';
@@ -171,7 +163,6 @@ import {
 } from '@mdi/js';
 
 type EditDialogType = InstanceType<typeof SavingsGoalEditDialog>;
-type ContributionDialogType = InstanceType<typeof SavingsGoalContributionDialog>;
 type ConfirmDialogType = InstanceType<typeof ConfirmDialog>;
 
 const { tt, formatAmountToLocalizedNumeralsWithCurrency, formatDateTimeToLongDate } = useI18n();
@@ -184,7 +175,6 @@ const savingsGoalsStore = useSavingsGoalsStore();
 const desktopPageStore = useDesktopPageStore();
 
 const editDialog = useTemplateRef<EditDialogType>('editDialog');
-const contributionDialog = useTemplateRef<ContributionDialogType>('contributionDialog');
 const confirmDialog = useTemplateRef<ConfirmDialogType>('confirmDialog');
 
 const loading = ref<boolean>(true);
@@ -325,19 +315,6 @@ function refreshGoal(): void {
     savingsGoalsStore.loadAllSavingsGoals({ force: true }).catch(() => {
         //
     });
-}
-
-function showContributionDialog(contribution: boolean): void {
-    if (!currentGoal.value) {
-        return;
-    }
-
-    if (currentGoal.value.archived) {
-        desktopPageStore.addToast(tt('pageSpecific.savingsGoalDetailPage.cannotModifyArchivedGoal'));
-        return;
-    }
-
-    contributionDialog.value?.open(currentGoal.value, contribution);
 }
 
 function editGoal(): void {

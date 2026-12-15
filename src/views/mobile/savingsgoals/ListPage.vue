@@ -17,7 +17,7 @@
             <f7-list strong inset dividers class="margin-vertical">
                 <f7-list-item :key="itemIdx" v-for="itemIdx in [ 1, 2, 3 ]">
                     <template #media>
-                        <f7-icon f7="flag_fill"></f7-icon>
+                        <f7-icon f7="flag_fill" class="text-color-primary"></f7-icon>
                     </template>
                     <template #title>
                         <span>Savings Goal Name</span>
@@ -41,19 +41,19 @@
                           v-for="goal in showingGoals"
             >
                 <template #media>
-                    <f7-icon f7="flag_fill"></f7-icon>
+                    <f7-icon f7="flag_fill" class="text-color-primary"></f7-icon>
                 </template>
 
                 <template #title>
                     <div class="display-flex padding-top-half padding-bottom-half">
                         <div class="nested-list-item-title">
-                            <span>{{ goal.name }}</span>
+                            <span class="font-weight-bold">{{ goal.name }}</span>
                             <div class="item-footer" v-if="goal.description">{{ goal.description }}</div>
                             <f7-progressbar class="savings-goal-progressbar" :progress="goal.completionPercent"></f7-progressbar>
                         </div>
                         <div class="nested-list-item-after savings-goal-amount">
                             <span>{{ goalSavedAmount(goal) }}</span>
-                            <div class="item-footer" v-if="goal.numericTargetAmount > 0">{{ tt('pageSpecific.savingsGoalListPage.of') }} {{ goalTargetAmount(goal) }}</div>
+                            <div class="item-footer" v-if="goal.numericTargetAmount > 0">{{ goal.completionPercent }}% {{ tt('pageSpecific.savingsGoalListPage.of') }} {{ goalTargetAmount(goal) }}</div>
                             <div class="item-footer" v-else>&nbsp;</div>
                         </div>
                     </div>
@@ -364,7 +364,12 @@ init();
 
 .savings-goal-progressbar {
     margin-top: 6px;
-    height: 6px;
+    height: 8px;
+    border-radius: 4px;
+}
+
+.savings-goal-progressbar span {
+    border-radius: 4px;
 }
 
 .savings-goal-amount {

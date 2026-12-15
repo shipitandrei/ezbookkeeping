@@ -5,7 +5,6 @@ export class SavingsGoal implements SavingsGoalInfoResponse {
     public name: string;
     public description: string;
     public targetAmount: string;
-    public initialAmount: string;
     public savedAmount: string;
     public currency: string;
     public targetDate?: number;
@@ -15,12 +14,11 @@ export class SavingsGoal implements SavingsGoalInfoResponse {
     public linkedTransactionCount: number;
     public createdTime: number;
 
-    private constructor(id: string, name: string, description: string, targetAmount: string, initialAmount: string, savedAmount: string, currency: string, targetDate: number | undefined, accountId: string, status: number, displayOrder: number, linkedTransactionCount: number, createdTime: number) {
+    private constructor(id: string, name: string, description: string, targetAmount: string, savedAmount: string, currency: string, targetDate: number | undefined, accountId: string, status: number, displayOrder: number, linkedTransactionCount: number, createdTime: number) {
         this.id = id;
         this.name = name;
         this.description = description;
         this.targetAmount = targetAmount;
-        this.initialAmount = initialAmount;
         this.savedAmount = savedAmount;
         this.currency = currency;
         this.targetDate = targetDate;
@@ -37,14 +35,6 @@ export class SavingsGoal implements SavingsGoalInfoResponse {
 
     public set numericTargetAmount(value: number) {
         this.targetAmount = value.toString(10);
-    }
-
-    public get numericInitialAmount(): number {
-        return parseInt(this.initialAmount || '0', 10) || 0;
-    }
-
-    public set numericInitialAmount(value: number) {
-        this.initialAmount = value.toString(10);
     }
 
     public get numericSavedAmount(): number {
@@ -82,7 +72,6 @@ export class SavingsGoal implements SavingsGoalInfoResponse {
             name: this.name,
             description: this.description,
             targetAmount: this.targetAmount,
-            initialAmount: this.numericInitialAmount !== 0 ? this.initialAmount : undefined,
             currency: this.currency,
             targetDate: this.targetDate,
             accountId: this.accountId,
@@ -96,7 +85,6 @@ export class SavingsGoal implements SavingsGoalInfoResponse {
             name: this.name,
             description: this.description,
             targetAmount: this.targetAmount,
-            initialAmount: this.numericInitialAmount !== 0 ? this.initialAmount : undefined,
             currency: this.currency,
             targetDate: this.targetDate,
             accountId: this.accountId
@@ -104,11 +92,11 @@ export class SavingsGoal implements SavingsGoalInfoResponse {
     }
 
     public clone(): SavingsGoal {
-        return new SavingsGoal(this.id, this.name, this.description, this.targetAmount, this.initialAmount, this.savedAmount, this.currency, this.targetDate, this.accountId, this.status, this.displayOrder, this.linkedTransactionCount, this.createdTime);
+        return new SavingsGoal(this.id, this.name, this.description, this.targetAmount, this.savedAmount, this.currency, this.targetDate, this.accountId, this.status, this.displayOrder, this.linkedTransactionCount, this.createdTime);
     }
 
     public static of(goalResponse: SavingsGoalInfoResponse): SavingsGoal {
-        return new SavingsGoal(goalResponse.id, goalResponse.name, goalResponse.description, goalResponse.targetAmount, goalResponse.initialAmount, goalResponse.savedAmount, goalResponse.currency, goalResponse.targetDate, goalResponse.accountId, goalResponse.status, goalResponse.displayOrder, goalResponse.linkedTransactionCount, goalResponse.createdTime);
+        return new SavingsGoal(goalResponse.id, goalResponse.name, goalResponse.description, goalResponse.targetAmount, goalResponse.savedAmount, goalResponse.currency, goalResponse.targetDate, goalResponse.accountId, goalResponse.status, goalResponse.displayOrder, goalResponse.linkedTransactionCount, goalResponse.createdTime);
     }
 
     public static ofMulti(goalResponses: SavingsGoalInfoResponse[]): SavingsGoal[] {
@@ -122,7 +110,7 @@ export class SavingsGoal implements SavingsGoalInfoResponse {
     }
 
     public static createNewGoal(name?: string, currency?: string, accountId?: string): SavingsGoal {
-        return new SavingsGoal('', name || '', '', '0', '0', '0', currency || '', undefined, accountId || '', SavingsGoalStatus.Active.type, 0, 0, 0);
+        return new SavingsGoal('', name || '', '', '0', '0', currency || '', undefined, accountId || '', SavingsGoalStatus.Active.type, 0, 0, 0);
     }
 }
 
@@ -130,7 +118,6 @@ export interface SavingsGoalCreateRequest {
     readonly name: string;
     readonly description: string;
     readonly targetAmount: string;
-    readonly initialAmount?: string;
     readonly currency: string;
     readonly targetDate?: number;
     readonly accountId: string;
@@ -142,7 +129,6 @@ export interface SavingsGoalModifyRequest {
     readonly name: string;
     readonly description: string;
     readonly targetAmount: string;
-    readonly initialAmount?: string;
     readonly currency: string;
     readonly targetDate?: number;
     readonly accountId: string;
@@ -175,7 +161,6 @@ export interface SavingsGoalInfoResponse {
     readonly name: string;
     readonly description: string;
     readonly targetAmount: string;
-    readonly initialAmount: string;
     readonly savedAmount: string;
     readonly currency: string;
     readonly targetDate?: number;

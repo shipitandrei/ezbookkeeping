@@ -45,22 +45,6 @@
             </f7-list-item>
 
             <f7-list-item
-                link="#" no-chevron
-                class="list-item-with-header-and-title"
-                :header="tt('pageSpecific.savingsGoalEditPage.initialSavedAmount')"
-                :footer="!editGoalId ? tt('pageSpecific.savingsGoalEditPage.initialAmountFromAccountTip') : ''"
-                :title="goalInitialAmountDisplay"
-                @click="showInitialAmountSheet = true"
-            >
-                <number-pad-sheet :min-value="0"
-                                  :max-value="TRANSACTION_MAX_AMOUNT"
-                                  :currency="currentGoal.currency"
-                                  v-model:show="showInitialAmountSheet"
-                                  v-model="currentGoal.numericInitialAmount"
-                ></number-pad-sheet>
-            </f7-list-item>
-
-            <f7-list-item
                 class="list-item-with-header-and-title"
                 :header="tt('Currency')"
                 :link="editGoalId ? null : '#'"
@@ -166,13 +150,11 @@ const saving = ref<boolean>(false);
 const loadingError = ref<unknown | null>(null);
 
 const showTargetAmountSheet = ref<boolean>(false);
-const showInitialAmountSheet = ref<boolean>(false);
 const showCurrencySheet = ref<boolean>(false);
 const showAccountSheet = ref<boolean>(false);
 const showTargetDateSheet = ref<boolean>(false);
 
 const currentGoal = ref<SavingsGoal>(SavingsGoal.createNewGoal());
-const initialAmountAutoFilledValue = ref<number>(0);
 const targetDateValue = ref<TextualYearMonthDay | ''>('');
 
 const allCurrencies = computed<LocalizedCurrencyInfo[]>(() => getAllCurrencies());
@@ -192,7 +174,6 @@ const linkedAccountName = computed<string>(() => {
     return account ? account.name : tt('pageSpecific.savingsGoalEditPage.selectLinkedAccount');
 });
 const goalTargetAmountDisplay = computed<string>(() => formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(currentGoal.value.numericTargetAmount), currentGoal.value.currency || userStore.currentUserDefaultCurrency));
-const goalInitialAmountDisplay = computed<string>(() => formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(currentGoal.value.numericInitialAmount), currentGoal.value.currency || userStore.currentUserDefaultCurrency));
 const targetDateDisplay = computed<string>(() => {
     if (!targetDateValue.value) {
         return tt('pageSpecific.savingsGoalEditPage.noTargetDate');
@@ -214,7 +195,6 @@ function init(): void {
         editGoalId.value = query['id'];
     }
 
-    initialAmountAutoFilledValue.value = 0;
 
     savingsGoalsStore.loadAllSavingsGoals({ force: false }).then(() => {
         if (editGoalId.value) {
@@ -258,13 +238,6 @@ watch(() => currentGoal.value.accountId, (newAccountId) => {
 
     if (account && !editGoalId.value) {
         currentGoal.value.currency = account.currency;
-
-        if (currentGoal.value.numericInitialAmount === initialAmountAutoFilledValue.value) {
-            const accountBalance = Math.max(0, account.numericBalance || 0);
-
-            currentGoal.value.numericInitialAmount = accountBalance;
-            initialAmountAutoFilledValue.value = accountBalance;
-        }
     }
 });
 

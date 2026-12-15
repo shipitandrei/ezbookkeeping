@@ -118,17 +118,6 @@ func (a *SavingsGoalsApi) SavingsGoalCreateHandler(c *core.WebContext) (any, *er
 		return nil, errs.ErrSavingsGoalTargetAmountInvalid
 	}
 
-	initialAmount := int64(0)
-
-	if goalCreateReq.InitialAmount != "" {
-		initialAmount, err = utils.StringToInt64(goalCreateReq.InitialAmount)
-
-		if err != nil {
-			log.Warnf(c, "[savings_goals.SavingsGoalCreateHandler] initial amount \"%s\" is invalid", goalCreateReq.InitialAmount)
-			return nil, errs.ErrNumberInvalid
-		}
-	}
-
 	checkAccountErr := a.checkSavingsGoalAccount(c, uid, goalCreateReq.AccountId, goalCreateReq.Currency)
 
 	if checkAccountErr != nil {
@@ -151,7 +140,7 @@ func (a *SavingsGoalsApi) SavingsGoalCreateHandler(c *core.WebContext) (any, *er
 		return nil, errs.Or(err, errs.ErrOperationFailed)
 	}
 
-	goal := a.createNewSavingsGoalModel(uid, &goalCreateReq, targetAmount, initialAmount, maxOrderId+1)
+	goal := a.createNewSavingsGoalModel(uid, &goalCreateReq, targetAmount, maxOrderId+1)
 
 	err = a.savingsGoals.CreateSavingsGoal(c, goal)
 
@@ -164,7 +153,14 @@ func (a *SavingsGoalsApi) SavingsGoalCreateHandler(c *core.WebContext) (any, *er
 
 	a.SetSubmissionRemarkIfEnable(duplicatechecker.DUPLICATE_CHECKER_TYPE_NEW_SAVINGS_GOAL, uid, goalCreateReq.ClientSessionId, utils.Int64ToString(goal.GoalId))
 
-	goalResp := goal.ToSavingsGoalInfoResponse(initialAmount, 0)
+	_, savedAmount, _, err := a.getSavingsGoalWithSavedAmount(c, uid, goal.GoalId)
+
+	if err != nil {
+		log.Errorf(c, "[savings_goals.SavingsGoalCreateHandler] failed to get saved amount of savings goal \"id:%d\" for user \"uid:%d\", because %s", goal.GoalId, uid, err.Error())
+		return nil, errs.Or(err, errs.ErrOperationFailed)
+	}
+
+	goalResp := goal.ToSavingsGoalInfoResponse(savedAmount, 0)
 
 	return goalResp, nil
 }
@@ -194,17 +190,6 @@ func (a *SavingsGoalsApi) SavingsGoalModifyHandler(c *core.WebContext) (any, *er
 		return nil, errs.ErrSavingsGoalTargetAmountInvalid
 	}
 
-	initialAmount := int64(0)
-
-	if goalModifyReq.InitialAmount != "" {
-		initialAmount, err = utils.StringToInt64(goalModifyReq.InitialAmount)
-
-		if err != nil {
-			log.Warnf(c, "[savings_goals.SavingsGoalModifyHandler] initial amount \"%s\" is invalid", goalModifyReq.InitialAmount)
-			return nil, errs.ErrNumberInvalid
-		}
-	}
-
 	checkAccountErr := a.checkSavingsGoalAccount(c, uid, goalModifyReq.AccountId, goalModifyReq.Currency)
 
 	if checkAccountErr != nil {
@@ -212,17 +197,16 @@ func (a *SavingsGoalsApi) SavingsGoalModifyHandler(c *core.WebContext) (any, *er
 	}
 
 	newGoal := &models.SavingsGoal{
-		GoalId:        goal.GoalId,
-		Uid:           uid,
-		Name:          goalModifyReq.Name,
-		Description:   goalModifyReq.Description,
-		TargetAmount:  targetAmount,
-		InitialAmount: initialAmount,
-		Currency:      goalModifyReq.Currency,
-		TargetDate:    0,
-		AccountId:     goalModifyReq.AccountId,
-		Status:        goal.Status,
-		DisplayOrder:  goal.DisplayOrder,
+		GoalId:       goal.GoalId,
+		Uid:          uid,
+		Name:         goalModifyReq.Name,
+		Description:  goalModifyReq.Description,
+		TargetAmount: targetAmount,
+		Currency:     goalModifyReq.Currency,
+		TargetDate:   0,
+		AccountId:    goalModifyReq.AccountId,
+		Status:       goal.Status,
+		DisplayOrder: goal.DisplayOrder,
 	}
 
 	if goalModifyReq.TargetDate != nil {
@@ -234,7 +218,6 @@ func (a *SavingsGoalsApi) SavingsGoalModifyHandler(c *core.WebContext) (any, *er
 	if !goalNameChanged &&
 		newGoal.Description == goal.Description &&
 		newGoal.TargetAmount == goal.TargetAmount &&
-		newGoal.InitialAmount == goal.InitialAmount &&
 		newGoal.Currency == goal.Currency &&
 		newGoal.TargetDate == goal.TargetDate &&
 		newGoal.AccountId == goal.AccountId {
@@ -505,13 +488,12 @@ func (a *SavingsGoalsApi) getTransactionResponseListOfSavingsGoal(c *core.WebCon
 	return result, nil
 }
 
-func (a *SavingsGoalsApi) createNewSavingsGoalModel(uid int64, goalCreateReq *models.SavingsGoalCreateRequest, targetAmount int64, initialAmount int64, order int32) *models.SavingsGoal {
+func (a *SavingsGoalsApi) createNewSavingsGoalModel(uid int64, goalCreateReq *models.SavingsGoalCreateRequest, targetAmount int64, order int32) *models.SavingsGoal {
 	goal := &models.SavingsGoal{
 		Uid:          uid,
 		Name:         goalCreateReq.Name,
 		Description:  goalCreateReq.Description,
 		TargetAmount: targetAmount,
-		InitialAmount: initialAmount,
 		Currency:     goalCreateReq.Currency,
 		TargetDate:   0,
 		AccountId:    goalCreateReq.AccountId,

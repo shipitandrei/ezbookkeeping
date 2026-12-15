@@ -18,21 +18,22 @@ const (
 
 // SavingsGoal represents savings goal data stored in database
 type SavingsGoal struct {
-	GoalId          int64             `xorm:"PK"`
-	Uid             int64             `xorm:"INDEX(IDX_savings_goal_uid_deleted_status_display_order) NOT NULL"`
-	Deleted         bool              `xorm:"INDEX(IDX_savings_goal_uid_deleted_status_display_order) NOT NULL"`
-	Name            string            `xorm:"VARCHAR(64) NOT NULL"`
-	Description     string            `xorm:"VARCHAR(255) NOT NULL"`
-	TargetAmount    int64             `xorm:"NOT NULL"`
-	InitialAmount   int64             `xorm:"NOT NULL"`
-	Currency        string            `xorm:"VARCHAR(3) NOT NULL"`
-	TargetDate      int64             `xorm:"NOT NULL"`
-	AccountId       int64             `xorm:"NOT NULL"`
-	Status          SavingsGoalStatus `xorm:"INDEX(IDX_savings_goal_uid_deleted_status_display_order) NOT NULL"`
-	DisplayOrder    int32             `xorm:"INDEX(IDX_savings_goal_uid_deleted_status_display_order) NOT NULL"`
-	CreatedUnixTime int64
-	UpdatedUnixTime int64
-	DeletedUnixTime int64
+	GoalId              int64             `xorm:"PK"`
+	Uid                 int64             `xorm:"INDEX(IDX_savings_goal_uid_deleted_status_display_order) NOT NULL"`
+	Deleted             bool              `xorm:"INDEX(IDX_savings_goal_uid_deleted_status_display_order) NOT NULL"`
+	Name                string            `xorm:"VARCHAR(64) NOT NULL"`
+	Description         string            `xorm:"VARCHAR(255) NOT NULL"`
+	TargetAmount        int64             `xorm:"NOT NULL"`
+	InitialAmount       int64             `xorm:"NOT NULL"` // legacy column, no longer used: saved amount is the linked account balance
+	ArchivedSavedAmount int64             `xorm:"NOT NULL DEFAULT 0"`
+	Currency            string            `xorm:"VARCHAR(3) NOT NULL"`
+	TargetDate          int64             `xorm:"NOT NULL"`
+	AccountId           int64             `xorm:"NOT NULL"`
+	Status              SavingsGoalStatus `xorm:"INDEX(IDX_savings_goal_uid_deleted_status_display_order) NOT NULL"`
+	DisplayOrder        int32             `xorm:"INDEX(IDX_savings_goal_uid_deleted_status_display_order) NOT NULL"`
+	CreatedUnixTime     int64
+	UpdatedUnixTime     int64
+	DeletedUnixTime     int64
 }
 
 // SavingsGoalCreateRequest represents all parameters of savings goal creation request
@@ -40,7 +41,6 @@ type SavingsGoalCreateRequest struct {
 	Name            string `json:"name" binding:"required,notBlank,max=64"`
 	Description     string `json:"description" binding:"max=255"`
 	TargetAmount    string `json:"targetAmount" binding:"required,validTransactionAmount"`
-	InitialAmount   string `json:"initialAmount" binding:"omitempty,validTransactionAmount"`
 	Currency        string `json:"currency" binding:"required,len=3,validCurrency"`
 	TargetDate      *int64 `json:"targetDate" binding:"omitempty,min=1"`
 	AccountId       int64  `json:"accountId,string" binding:"required,min=1"`
@@ -49,14 +49,13 @@ type SavingsGoalCreateRequest struct {
 
 // SavingsGoalModifyRequest represents all parameters of savings goal modification request
 type SavingsGoalModifyRequest struct {
-	Id            int64  `json:"id,string" binding:"required,min=1"`
-	Name          string `json:"name" binding:"required,notBlank,max=64"`
-	Description   string `json:"description" binding:"max=255"`
-	TargetAmount  string `json:"targetAmount" binding:"required,validTransactionAmount"`
-	InitialAmount string `json:"initialAmount" binding:"omitempty,validTransactionAmount"`
-	Currency      string `json:"currency" binding:"required,len=3,validCurrency"`
-	TargetDate    *int64 `json:"targetDate" binding:"omitempty,min=1"`
-	AccountId     int64  `json:"accountId,string" binding:"required,min=1"`
+	Id           int64  `json:"id,string" binding:"required,min=1"`
+	Name         string `json:"name" binding:"required,notBlank,max=64"`
+	Description  string `json:"description" binding:"max=255"`
+	TargetAmount string `json:"targetAmount" binding:"required,validTransactionAmount"`
+	Currency     string `json:"currency" binding:"required,len=3,validCurrency"`
+	TargetDate   *int64 `json:"targetDate" binding:"omitempty,min=1"`
+	AccountId    int64  `json:"accountId,string" binding:"required,min=1"`
 }
 
 // SavingsGoalGetRequest represents all parameters of savings goal getting request
@@ -104,7 +103,6 @@ type SavingsGoalInfoResponse struct {
 	Name                   string            `json:"name"`
 	Description            string            `json:"description"`
 	TargetAmount           string            `json:"targetAmount"`
-	InitialAmount          string            `json:"initialAmount"`
 	SavedAmount            string            `json:"savedAmount"`
 	Currency               string            `json:"currency"`
 	TargetDate             *int64            `json:"targetDate,omitempty"`
@@ -128,7 +126,6 @@ func (g *SavingsGoal) ToSavingsGoalInfoResponse(savedAmount int64, linkedTransac
 		Name:                   g.Name,
 		Description:            g.Description,
 		TargetAmount:           utils.Int64ToString(g.TargetAmount),
-		InitialAmount:          utils.Int64ToString(g.InitialAmount),
 		SavedAmount:            utils.Int64ToString(savedAmount),
 		Currency:               g.Currency,
 		TargetDate:             targetDate,

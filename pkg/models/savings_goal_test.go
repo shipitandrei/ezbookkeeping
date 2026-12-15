@@ -8,16 +8,15 @@ import (
 
 func TestToSavingsGoalInfoResponse_WithoutTargetDate(t *testing.T) {
 	goal := &SavingsGoal{
-		GoalId:        10001,
-		Name:          "Emergency Fund",
-		Description:   "Save for emergencies",
-		TargetAmount:  1000000,
-		InitialAmount: 250000,
-		Currency:      "USD",
-		TargetDate:    0,
-		AccountId:     20001,
-		Status:        SAVINGS_GOAL_STATUS_ACTIVE,
-		DisplayOrder:  1,
+		GoalId:       10001,
+		Name:         "Emergency Fund",
+		Description:  "Save for emergencies",
+		TargetAmount: 1000000,
+		Currency:     "USD",
+		TargetDate:   0,
+		AccountId:    20001,
+		Status:       SAVINGS_GOAL_STATUS_ACTIVE,
+		DisplayOrder: 1,
 	}
 	goalResp := goal.ToSavingsGoalInfoResponse(375000, 5)
 
@@ -25,7 +24,6 @@ func TestToSavingsGoalInfoResponse_WithoutTargetDate(t *testing.T) {
 	assert.Equal(t, "Emergency Fund", goalResp.Name)
 	assert.Equal(t, "Save for emergencies", goalResp.Description)
 	assert.Equal(t, "1000000", goalResp.TargetAmount)
-	assert.Equal(t, "250000", goalResp.InitialAmount)
 	assert.Equal(t, "375000", goalResp.SavedAmount)
 	assert.Equal(t, "USD", goalResp.Currency)
 	assert.Nil(t, goalResp.TargetDate)
@@ -72,7 +70,7 @@ func TestSavingsGoalInfoResponseSlice_Less(t *testing.T) {
 		},
 	}
 
-	assert.True(t, goals.Less(0, 1))   // active goals come before archived ones
-	assert.True(t, goals.Less(2, 0))   // lower display order first
-	assert.False(t, goals.Less(0, 2))  // higher display order after
+	assert.True(t, goals.Less(0, 1))  // active goals come before archived ones
+	assert.True(t, goals.Less(2, 0))  // lower display order first
+	assert.False(t, goals.Less(0, 2)) // higher display order after
 }

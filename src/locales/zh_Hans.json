@@ -1647,15 +1647,13 @@
         },
         "savingsGoalEditPage": {
             "targetAmount": "目标金额",
-            "initialSavedAmount": "初始已存金额",
             "linkedAccount": "关联账户",
             "selectLinkedAccount": "请选择账户",
             "targetDate": "目标日期",
             "noTargetDate": "无目标日期",
             "inputSavingsGoalName": "储蓄目标名称不能为空",
             "inputDescription": "请输入储蓄目标描述（可选）",
-            "inputTargetAmount": "请输入金额",
-            "initialAmountFromAccountTip": "默认等于关联账户余额，如该账户还有其他用途，请调整。"
+            "inputTargetAmount": "请输入金额"
         },
         "savingsGoalDetailPage": {
             "ofTarget": "目标 {target}",
@@ -1673,9 +1671,7 @@
             "noTransferCategory": "暂无可用的转账类别",
             "unableToAddContribution": "无法添加交易",
             "unableToUnlinkTransaction": "无法取消关联该交易",
-            "transactionType": "类型",
-            "accountBalance": "账户余额",
-            "useAccountBalanceAsSavedAmount": "以账户余额作为已存金额"
+            "transactionType": "类型"
         }
     },
     "OK": "确定",

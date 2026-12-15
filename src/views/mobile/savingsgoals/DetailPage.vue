@@ -24,7 +24,6 @@
 
             <f7-list strong inset dividers class="savings-goal-detail-info-list">
                 <f7-list-item :header="tt('pageSpecific.savingsGoalEditPage.linkedAccount')" :title="linkedAccountName"></f7-list-item>
-                <f7-list-item :header="tt('pageSpecific.savingsGoalDetailPage.accountBalance')" :title="linkedAccountBalanceDisplay"></f7-list-item>
                 <f7-list-item :header="tt('pageSpecific.savingsGoalDetailPage.remainingAmount')" :title="goalRemainingAmountDisplay" v-if="currentGoal.numericTargetAmount > 0"></f7-list-item>
                 <f7-list-item :header="tt('pageSpecific.savingsGoalEditPage.targetDate')" :title="targetDateDisplay" v-if="currentGoal.targetDate"></f7-list-item>
             </f7-list>
@@ -34,9 +33,6 @@
             </div>
             <div class="display-flex margin-top-half">
                 <f7-button class="w-100" large fill color="orange" :class="{ 'disabled': updating }" @click="showContributionSheet(false)">{{ tt('pageSpecific.savingsGoalDetailPage.addWithdrawal') }}</f7-button>
-            </div>
-            <div class="display-flex margin-top-half" v-if="canUseAccountBalanceAsSavedAmount">
-                <f7-button class="w-100" large outline color="primary" :class="{ 'disabled': updating }" @click="useAccountBalanceAsSavedAmount">{{ tt('pageSpecific.savingsGoalDetailPage.useAccountBalanceAsSavedAmount') }}</f7-button>
             </div>
         </f7-block>
 
@@ -238,24 +234,6 @@ const linkedAccountName = computed<string>(() => {
     const account = accountsStore.allAccountsMap[currentGoal.value.accountId];
     return account ? account.name : tt('pageSpecific.savingsGoalDetailPage.accountNotFound');
 });
-const linkedAccountBalance = computed<number>(() => {
-    if (!currentGoal.value) {
-        return 0;
-    }
-
-    const account = accountsStore.allAccountsMap[currentGoal.value.accountId];
-    return account ? (account.numericBalance || 0) : 0;
-});
-const linkedAccountBalanceDisplay = computed<string>(() => currentGoal.value ? formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(linkedAccountBalance.value), currentGoal.value.currency) : '');
-const accountBalanceInitialAmount = computed<number>(() => {
-    if (!currentGoal.value) {
-        return 0;
-    }
-
-    const linkedAmount = currentGoal.value.numericSavedAmount - currentGoal.value.numericInitialAmount;
-    return Math.max(0, linkedAccountBalance.value - linkedAmount);
-});
-const canUseAccountBalanceAsSavedAmount = computed<boolean>(() => !!currentGoal.value && !currentGoal.value.archived && accountBalanceInitialAmount.value !== currentGoal.value.numericInitialAmount);
 const goalSavedAmountDisplay = computed<string>(() => currentGoal.value ? formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(currentGoal.value.numericSavedAmount), currentGoal.value.currency) : '');
 const goalTargetAmountDisplay = computed<string>(() => currentGoal.value ? formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(currentGoal.value.numericTargetAmount), currentGoal.value.currency) : '');
 const goalRemainingAmountDisplay = computed<string>(() => currentGoal.value ? formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(currentGoal.value.numericTargetAmount - currentGoal.value.numericSavedAmount), currentGoal.value.currency) : '');
@@ -531,32 +509,6 @@ function archiveGoal(archived: boolean): void {
         hideLoading();
         showMoreActionSheet.value = false;
     }).catch(error => {
-        hideLoading();
-
-        if (!error.processed) {
-            showToast(error.message || error);
-        }
-    });
-}
-
-function useAccountBalanceAsSavedAmount(): void {
-    if (!currentGoal.value || updating.value) {
-        return;
-    }
-
-    const updatedGoal = currentGoal.value.clone();
-    updatedGoal.numericInitialAmount = accountBalanceInitialAmount.value;
-
-    updating.value = true;
-    showLoading(() => updating.value);
-
-    savingsGoalsStore.saveSavingsGoal({
-        goal: updatedGoal
-    }).then(() => {
-        updating.value = false;
-        hideLoading();
-    }).catch(error => {
-        updating.value = false;
         hideLoading();
 
         if (!error.processed) {

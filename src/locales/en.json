@@ -1647,15 +1647,13 @@
         },
         "savingsGoalEditPage": {
             "targetAmount": "Target Amount",
-            "initialSavedAmount": "Initial Saved Amount",
             "linkedAccount": "Linked Account",
             "selectLinkedAccount": "Select account",
             "targetDate": "Target Date",
             "noTargetDate": "No target date",
             "inputSavingsGoalName": "Savings goal name cannot be blank",
             "inputDescription": "Your savings goal description (optional)",
-            "inputTargetAmount": "Please enter the amount",
-            "initialAmountFromAccountTip": "Defaults to the linked account balance. Adjust it if this account is used for other purposes too."
+            "inputTargetAmount": "Please enter the amount"
         },
         "savingsGoalDetailPage": {
             "ofTarget": "of {target}",
@@ -1673,9 +1671,7 @@
             "noTransferCategory": "No available transfer category",
             "unableToAddContribution": "Unable to add transaction",
             "unableToUnlinkTransaction": "Unable to unlink this transaction",
-            "transactionType": "Type",
-            "accountBalance": "Account Balance",
-            "useAccountBalanceAsSavedAmount": "Use Account Balance as Saved Amount"
+            "transactionType": "Type"
         }
     },
     "OK": "OK",

@@ -38,15 +38,6 @@
                                           v-model="currentGoal.numericTargetAmount" />
                         </v-col>
                         <v-col cols="12" md="6">
-                            <amount-input :disabled="loading || submitting"
-                                          :persistent-placeholder="true"
-                                          :currency="currentGoal.currency"
-                                          :show-currency="true"
-                                          :label="tt('pageSpecific.savingsGoalEditPage.initialSavedAmount')"
-                                          :placeholder="tt('pageSpecific.savingsGoalEditPage.initialSavedAmount')"
-                                          v-model="currentGoal.numericInitialAmount" />
-                        </v-col>
-                        <v-col cols="12" md="6">
                             <currency-select :disabled="loading || submitting || !!editGoalId"
                                              :label="tt('Currency')"
                                              :placeholder="tt('Currency')"
@@ -124,7 +115,6 @@ const submitting = ref<boolean>(false);
 
 const editGoalId = ref<string>('');
 const currentGoal = ref<SavingsGoal>(SavingsGoal.createNewGoal());
-const initialAmountAutoFilledValue = ref<number>(0);
 const targetDateValue = ref<TextualYearMonthDay | ''>('');
 
 const selectableAccounts = computed(() => {
@@ -140,7 +130,6 @@ const selectableAccounts = computed(() => {
 });
 
 function open(goal?: SavingsGoal): void {
-    initialAmountAutoFilledValue.value = 0;
     editGoalId.value = goal ? goal.id : '';
     targetDateValue.value = goal && goal.targetDate ? unixTimeToTextualDate(goal.targetDate) : '';
 
@@ -235,13 +224,6 @@ watch(() => currentGoal.value.accountId, (newAccountId) => {
 
     if (account && !editGoalId.value) {
         currentGoal.value.currency = account.currency;
-
-        if (currentGoal.value.numericInitialAmount === initialAmountAutoFilledValue.value) {
-            const accountBalance = Math.max(0, account.numericBalance || 0);
-
-            currentGoal.value.numericInitialAmount = accountBalance;
-            initialAmountAutoFilledValue.value = accountBalance;
-        }
     }
 });
 

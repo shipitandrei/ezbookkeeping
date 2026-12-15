@@ -10,7 +10,6 @@ function createGoal(id: string, targetAmount: string, savedAmount: string, displ
         name: id,
         description: '',
         targetAmount: targetAmount,
-        initialAmount: '0',
         savedAmount: savedAmount,
         currency: 'USD',
         accountId: '1001',
@@ -48,25 +47,17 @@ describe('SavingsGoal.completionPercent', () => {
 });
 
 describe('SavingsGoal.toCreateRequest', () => {
-    it('should omit initial amount when it is zero', () => {
+    it('should build create request from goal fields', () => {
         const goal = SavingsGoal.createNewGoal('New Car', 'USD', '1001');
+        goal.numericTargetAmount = 500000;
 
         const request = goal.toCreateRequest('session-1');
 
         expect(request.name).toBe('New Car');
+        expect(request.targetAmount).toBe('500000');
         expect(request.currency).toBe('USD');
         expect(request.accountId).toBe('1001');
         expect(request.clientSessionId).toBe('session-1');
-        expect(request.initialAmount).toBeUndefined();
-    });
-
-    it('should include initial amount when it is not zero', () => {
-        const goal = SavingsGoal.createNewGoal('New Car', 'USD', '1001');
-        goal.numericInitialAmount = 5000;
-
-        const request = goal.toCreateRequest('session-1');
-
-        expect(request.initialAmount).toBe('5000');
     });
 });
 
@@ -91,7 +82,6 @@ describe('SavingsGoal.ofMulti', () => {
                 name: 'Emergency Fund',
                 description: '',
                 targetAmount: '100000',
-                initialAmount: '0',
                 savedAmount: '50000',
                 currency: 'USD',
                 accountId: '1001',
@@ -105,7 +95,6 @@ describe('SavingsGoal.ofMulti', () => {
                 name: 'Vacation',
                 description: '',
                 targetAmount: '50000',
-                initialAmount: '0',
                 savedAmount: '0',
                 currency: 'EUR',
                 accountId: '1002',

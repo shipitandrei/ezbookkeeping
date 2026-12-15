@@ -18,7 +18,7 @@
             <f7-progressbar class="savings-goal-progressbar" :progress="currentGoal.completionPercent"></f7-progressbar>
             <div class="savings-goal-detail-percent text-align-center text-color-gray">{{ currentGoal.completionPercent }}%</div>
 
-            <div class="savings-goal-detail-info display-flex justify-content-center text-color-gray" v-if="currentGoal.description">
+            <div class="savings-goal-detail-info display-flex justify-content-center text-color-gray margin-top-half" v-if="currentGoal.description">
                 <span class="text-align-center">{{ currentGoal.description }}</span>
             </div>
 

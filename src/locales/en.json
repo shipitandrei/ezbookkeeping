@@ -1656,7 +1656,7 @@
             "inputTargetAmount": "Please enter the amount"
         },
         "savingsGoalDetailPage": {
-            "ofTarget": "of {target}",
+            "ofTarget": "Target {target}",
             "remainingAmount": "Remaining Amount",
             "addContribution": "Contribute",
             "addWithdrawal": "Withdraw",

@@ -8,27 +8,44 @@
             </f7-nav-right>
         </f7-navbar>
 
-        <f7-block strong class="savings-goal-detail-header" v-if="currentGoal">
-            <div class="savings-goal-detail-amounts">
-                <div class="ebk-large-amount">{{ goalSavedAmountDisplay }}</div>
-                <div class="savings-goal-detail-target text-color-gray" v-if="currentGoal.numericTargetAmount > 0">
-                    {{ tt('pageSpecific.savingsGoalDetailPage.ofTarget', { target: goalTargetAmountDisplay }) }}
+        <f7-block strong class="savings-goal-hero" v-if="currentGoal">
+            <div class="savings-goal-eyebrow">{{ tt('pageSpecific.savingsGoalListPage.savedAmount') }}</div>
+            <div class="savings-goal-hero-amount">{{ goalSavedAmountDisplay }}</div>
+            <div class="savings-goal-hero-target" v-if="currentGoal.numericTargetAmount > 0">
+                {{ tt('pageSpecific.savingsGoalDetailPage.ofTarget', { target: goalTargetAmountDisplay }) }}
+            </div>
+
+            <div class="savings-goal-track">
+                <div class="savings-goal-track-fill" :style="{ width: goalTrackPercent + '%' }"></div>
+                <div class="savings-goal-track-marker" :style="{ left: goalTrackPercent + '%' }">
+                    <span>{{ currentGoal.completionPercent }}%</span>
                 </div>
-                <f7-chip class="margin-top-half" color="orange" :text="tt('Archived')" v-if="currentGoal.archived"></f7-chip>
-            </div>
-            <f7-progressbar class="savings-goal-progressbar" :progress="currentGoal.completionPercent"></f7-progressbar>
-            <div class="savings-goal-detail-percent text-align-center text-color-primary">{{ currentGoal.completionPercent }}%</div>
-
-            <div class="savings-goal-detail-info savings-goal-detail-description display-flex justify-content-center text-color-gray margin-top-half" v-if="currentGoal.description">
-                <span class="text-align-center">{{ currentGoal.description }}</span>
+                <f7-icon f7="flag_fill" class="savings-goal-track-flag" v-if="currentGoal.completionPercent < 100"></f7-icon>
             </div>
 
-            <f7-list strong inset dividers class="savings-goal-detail-info-list">
-                <f7-list-item :title="tt('pageSpecific.savingsGoalEditPage.linkedAccount')" :after="linkedAccountName"></f7-list-item>
-                <f7-list-item :title="tt('pageSpecific.savingsGoalDetailPage.remainingAmount')" :after="goalRemainingAmountDisplay" v-if="currentGoal.numericTargetAmount > 0"></f7-list-item>
-                <f7-list-item :title="tt('pageSpecific.savingsGoalEditPage.targetDate')" :after="targetDateDisplay" v-if="currentGoal.targetDate"></f7-list-item>
-            </f7-list>
+            <div class="savings-goal-hero-description" v-if="currentGoal.description">{{ currentGoal.description }}</div>
+
+            <div class="savings-goal-hero-facts">
+                <div class="savings-goal-fact">
+                    <f7-icon f7="creditcard"></f7-icon>
+                    <span class="savings-goal-fact-label">{{ tt('pageSpecific.savingsGoalEditPage.linkedAccount') }}</span>
+                    <span class="savings-goal-fact-value">{{ linkedAccountName }}</span>
+                </div>
+                <div class="savings-goal-fact" v-if="currentGoal.numericTargetAmount > 0">
+                    <f7-icon f7="flag"></f7-icon>
+                    <span class="savings-goal-fact-label">{{ tt('pageSpecific.savingsGoalDetailPage.remainingAmount') }}</span>
+                    <span class="savings-goal-fact-value">{{ goalRemainingAmountDisplay }}</span>
+                </div>
+                <div class="savings-goal-fact" v-if="currentGoal.targetDate">
+                    <f7-icon f7="calendar"></f7-icon>
+                    <span class="savings-goal-fact-label">{{ tt('pageSpecific.savingsGoalEditPage.targetDate') }}</span>
+                    <span class="savings-goal-fact-value">{{ targetDateDisplay }}</span>
+                </div>
+            </div>
+
+            <f7-chip class="savings-goal-archived-chip margin-top" color="orange" :text="tt('Archived')" v-if="currentGoal.archived"></f7-chip>
         </f7-block>
+
 
         <f7-block-title>{{ tt('pageSpecific.savingsGoalDetailPage.contributions') }}</f7-block-title>
 
@@ -151,6 +168,7 @@ const linkedAccountName = computed<string>(() => {
     const account = accountsStore.allAccountsMap[currentGoal.value.accountId];
     return account ? account.name : tt('pageSpecific.savingsGoalDetailPage.accountNotFound');
 });
+const goalTrackPercent = computed<number>(() => currentGoal.value ? Math.max(0, Math.min(100, currentGoal.value.completionPercent)) : 0);
 const goalSavedAmountDisplay = computed<string>(() => currentGoal.value ? formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(currentGoal.value.numericSavedAmount), currentGoal.value.currency) : '');
 const goalTargetAmountDisplay = computed<string>(() => currentGoal.value ? formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(currentGoal.value.numericTargetAmount), currentGoal.value.currency) : '');
 const goalRemainingAmountDisplay = computed<string>(() => currentGoal.value ? formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(currentGoal.value.numericTargetAmount - currentGoal.value.numericSavedAmount), currentGoal.value.currency) : '');
@@ -380,40 +398,119 @@ init();
 </script>
 
 <style>
-.savings-goal-detail-header {
-    text-align: center;
+.savings-goal-hero {
+    padding: 20px 16px 16px;
 }
 
-.savings-goal-detail-target {
-    margin-top: 4px;
-}
-
-.savings-goal-detail-percent {
-    margin-top: 10px;
-    font-size: 20px;
+.savings-goal-eyebrow {
+    font-size: 11px;
     font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--f7-list-item-footer-text-color);
 }
 
-.savings-goal-detail-description {
+.savings-goal-hero-amount {
+    margin-top: 4px;
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+}
+
+.savings-goal-hero-target {
+    margin-top: 2px;
+    font-size: 15px;
+    color: var(--f7-list-item-footer-text-color);
+}
+
+.savings-goal-track {
+    position: relative;
+    height: 10px;
+    margin: 34px 12px 28px;
+    border-radius: 5px;
+    background: rgba(150, 150, 150, 0.28);
+}
+
+.savings-goal-track-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: 5px;
+    background: var(--f7-theme-color);
+}
+
+.savings-goal-track-marker {
+    position: absolute;
+    top: 50%;
+    width: 22px;
+    height: 22px;
+    margin-left: -11px;
+    margin-top: -11px;
+    border-radius: 50%;
+    border: 3px solid var(--f7-block-strong-bg-color);
+    background: var(--f7-theme-color);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.savings-goal-track-marker span {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--f7-theme-color);
+    white-space: nowrap;
+}
+
+.savings-goal-track-flag {
+    position: absolute;
+    top: -19px;
+    right: -5px;
+    font-size: 22px;
+    color: var(--f7-theme-color);
+}
+
+.savings-goal-hero-description {
+    margin-top: 4px;
+    font-size: 14px;
     font-style: italic;
+    text-align: center;
+    color: var(--f7-list-item-footer-text-color);
 }
 
-.savings-goal-progressbar {
-    margin-top: 16px;
-    height: 12px;
-    border-radius: 6px;
+.savings-goal-hero-facts {
+    margin-top: 20px;
+    padding-top: 8px;
+    border-top: 1px solid var(--f7-list-item-border-color);
 }
 
-.savings-goal-progressbar span {
-    border-radius: 6px;
+.savings-goal-fact {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    font-size: 15px;
 }
 
-.savings-goal-detail-info {
-    margin-top: 12px;
+.savings-goal-fact i {
+    width: 22px;
+    font-size: 20px;
+    text-align: center;
+    color: var(--f7-theme-color);
 }
 
-.savings-goal-detail-info-list {
-    margin-top: 12px;
-    text-align: start;
+.savings-goal-fact-label {
+    color: var(--f7-list-item-footer-text-color);
+}
+
+.savings-goal-fact-value {
+    margin-left: auto;
+    font-weight: 600;
+    text-align: right;
+}
+
+.savings-goal-archived-chip {
+    margin-left: 0;
 }
 </style>

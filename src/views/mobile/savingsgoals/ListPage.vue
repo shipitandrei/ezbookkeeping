@@ -45,16 +45,18 @@
                 </template>
 
                 <template #title>
-                    <div class="display-flex padding-top-half padding-bottom-half">
-                        <div class="nested-list-item-title">
-                            <span class="font-weight-bold">{{ goal.name }}</span>
-                            <div class="item-footer" v-if="goal.description">{{ goal.description }}</div>
-                            <f7-progressbar class="savings-goal-progressbar" :progress="goal.completionPercent"></f7-progressbar>
+                    <div class="savings-goal-list-content">
+                        <div class="savings-goal-list-top">
+                            <span class="savings-goal-list-name">{{ goal.name }}</span>
+                            <span class="savings-goal-list-saved">{{ goalSavedAmount(goal) }}</span>
                         </div>
-                        <div class="nested-list-item-after savings-goal-amount">
-                            <span>{{ goalSavedAmount(goal) }}</span>
-                            <div class="item-footer" v-if="goal.numericTargetAmount > 0">{{ goal.completionPercent }}% {{ tt('pageSpecific.savingsGoalListPage.of') }} {{ goalTargetAmount(goal) }}</div>
-                            <div class="item-footer" v-else>&nbsp;</div>
+                        <div class="savings-goal-list-sub">
+                            <span class="savings-goal-list-description" v-if="goal.description">{{ goal.description }}</span>
+                            <span class="savings-goal-list-target" v-if="goal.numericTargetAmount > 0">{{ tt('pageSpecific.savingsGoalListPage.of') }} {{ goalTargetAmount(goal) }}</span>
+                        </div>
+                        <div class="savings-goal-list-bottom">
+                            <f7-progressbar class="savings-goal-progressbar" :progress="goal.completionPercent"></f7-progressbar>
+                            <span class="savings-goal-list-percent">{{ goal.completionPercent }}%</span>
                         </div>
                     </div>
                 </template>
@@ -358,22 +360,78 @@ init();
 </script>
 
 <style>
-.savings-goal-list .item-footer {
-    padding-top: 4px;
+.savings-goal-list-content {
+    padding: 10px 0 12px;
+}
+
+.savings-goal-list-top,
+.savings-goal-list-sub {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.savings-goal-list-name {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 17px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.savings-goal-list-saved {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--f7-theme-color);
+    white-space: nowrap;
+}
+
+.savings-goal-list-sub {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--f7-list-item-footer-text-color);
+}
+
+.savings-goal-list-description,
+.savings-goal-list-target {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.savings-goal-list-target {
+    text-align: end;
+}
+
+.savings-goal-list-bottom {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.savings-goal-list-bottom .savings-goal-progressbar {
+    flex: 1;
+    margin-top: 0;
+}
+
+.savings-goal-list-percent {
+    min-width: 38px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--f7-theme-color);
+    text-align: end;
 }
 
 .savings-goal-progressbar {
-    margin-top: 6px;
     height: 8px;
     border-radius: 4px;
 }
 
 .savings-goal-progressbar span {
     border-radius: 4px;
-}
-
-.savings-goal-amount {
-    text-align: end;
-    white-space: nowrap;
 }
 </style>

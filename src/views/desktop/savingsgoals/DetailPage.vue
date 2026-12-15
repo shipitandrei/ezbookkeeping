@@ -50,9 +50,13 @@
                         </v-col>
                     </v-row>
 
-                    <v-progress-linear class="savings-goal-detail-progressbar" rounded height="10"
-                                       :model-value="currentGoal.completionPercent" color="primary"/>
-                    <div class="text-end mt-1 font-weight-bold">{{ currentGoal.completionPercent }}%</div>
+                    <div class="savings-goal-track">
+                        <div class="savings-goal-track-fill" :style="{ width: goalTrackPercent + '%' }"></div>
+                        <div class="savings-goal-track-marker" :style="{ left: goalTrackPercent + '%' }">
+                            <span>{{ currentGoal.completionPercent }}%</span>
+                        </div>
+                        <v-icon :icon="mdiFlag" class="savings-goal-track-flag" v-if="currentGoal.completionPercent < 100"></v-icon>
+                    </div>
 
                     <div class="text-medium-emphasis mt-2" v-if="currentGoal.description">{{ currentGoal.description }}</div>
 
@@ -159,7 +163,8 @@ import {
     mdiArchiveOutline,
     mdiArchiveArrowUpOutline,
     mdiLinkOff,
-    mdiDotsVertical
+    mdiDotsVertical,
+    mdiFlag
 } from '@mdi/js';
 
 type EditDialogType = InstanceType<typeof SavingsGoalEditDialog>;
@@ -199,6 +204,7 @@ const linkedAccountName = computed<string>(() => {
     const account = accountsStore.allAccountsMap[currentGoal.value.accountId];
     return account ? account.name : '';
 });
+const goalTrackPercent = computed<number>(() => currentGoal.value ? Math.max(0, Math.min(100, currentGoal.value.completionPercent)) : 0);
 const goalSavedAmountDisplay = computed<string>(() => currentGoal.value ? formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(currentGoal.value.numericSavedAmount), currentGoal.value.currency) : '');
 const goalTargetAmountDisplay = computed<string>(() => currentGoal.value ? formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(currentGoal.value.numericTargetAmount), currentGoal.value.currency) : '');
 const goalRemainingAmountDisplay = computed<string>(() => currentGoal.value ? formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(currentGoal.value.numericTargetAmount - currentGoal.value.numericSavedAmount), currentGoal.value.currency) : '');
@@ -409,7 +415,49 @@ init();
 </script>
 
 <style>
-.savings-goal-detail-progressbar {
+.savings-goal-track {
+    position: relative;
     height: 10px;
+    margin: 34px 12px 28px;
+    border-radius: 5px;
+    background: rgba(var(--v-theme-on-surface), 0.12);
+}
+
+.savings-goal-track-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: 5px;
+    background: rgb(var(--v-theme-primary));
+}
+
+.savings-goal-track-marker {
+    position: absolute;
+    top: 50%;
+    width: 22px;
+    height: 22px;
+    margin-left: -11px;
+    margin-top: -11px;
+    border-radius: 50%;
+    border: 3px solid rgba(var(--v-theme-surface), 1);
+    background: rgb(var(--v-theme-primary));
+}
+
+.savings-goal-track-marker span {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 14px;
+    font-weight: 700;
+    color: rgb(var(--v-theme-primary));
+    white-space: nowrap;
+}
+
+.savings-goal-track-flag {
+    position: absolute;
+    top: -16px;
+    right: -6px;
+    font-size: 20px;
+    color: rgb(var(--v-theme-primary));
 }
 </style>
